@@ -37,10 +37,11 @@ function activationGate(side, node, ctx, roll, rolls) {
   return { take: () => { if (stopped) return false; if (taken++ === 0) return true; const r = roll(); rolls.push(r); if (r <= n) { stopped = true; return false; } return true; }, get stopped() { return stopped; } };
 }
 
-// A gate that takes the first space only: a Limited Operation (schema 1.12.0 part E).
+// A gate that takes the first new space only: a Limited Operation (schema 1.12.0 part E). It never stops
+// the Operation, so later parts still run in the space already taken (runParts asks take() for new spaces only).
 function firstOnly() {
   let taken = false;
-  return { take: () => (taken ? false : (taken = true)), get stopped() { return taken; } };
+  return { take: () => (taken ? false : (taken = true)), stopped: false };
 }
 
 // The bot deck for one turn (schema 1.12.0): the dry-run patch "botDeck" sets the order (top card first)
@@ -310,9 +311,10 @@ export function runBot(game, bot, startState) {
     if (i === bot.maxSteps) throw new Error(`Bot ${bot.id} did not terminate within ${bot.maxSteps} steps`);
     if (cur === "$ineligible") { result.path.push("ineligible"); return done("none"); }
     if (cur === "$rows") {
-      const r = rows.findIndex((x, j) => j >= row && !!evalExpr(x.when, ctx));
-      if (r < 0) { result.path.push("elig:none"); return done("pass"); }
-      row = r + 1;
+      // One row per step, so every row read counts toward maxSteps (also one that does not hold).
+      if (row === rows.length) { result.path.push("elig:none"); return done("pass"); }
+      const r = row++;
+      if (!evalExpr(rows[r].when, ctx)) continue;
       result.path.push(`elig:${row}`);
       const act = rows[r].do;
       if (act === "pass") return done("pass");

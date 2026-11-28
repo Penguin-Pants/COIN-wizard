@@ -688,3 +688,28 @@ test("shared tables print once, on their own page", () => {
   assert.equal("kit/tan-war.shared.html" in kitOf(cardGame()), false);
   assert.equal(typeof sharedTablesHtml, "function");
 });
+
+// Codex review on PR 50 (two findings, each reproduced before the fix).
+test("each Eligibility row the bot reads counts toward maxSteps, also a row that does not hold", () => {
+  const g = listGame([...Array.from({ length: 5 }, () => ({ text: "Never.", when: false, do: "pass" })), "pass"]);
+  g.bots[0].maxSteps = 3;
+  assert.throws(() => run(g), /did not terminate within 3 steps/);
+  g.bots[0].maxSteps = 6;
+  assert.deepEqual(run(g).path, ["elig:6"]);
+});
+
+// Repression starts at 1 (max 5). Each part adds 1 in each of its spaces and leaves the board as it was.
+test("a Limited Operation runs every part in its one space", () => {
+  const mk = (row) => {
+    const g = listGame([row]), side = g.bots[0].deck.cards[0].sides[0], n = side.nodes[1];
+    n.parts = [1, 2].map((k) => ({ text: `Repression ${k}.`, table: n.table, steps: [{ op: "track", id: "repression", delta: 1 }] }));
+    delete n.table; n.then = "k1.a.rep";
+    side.nodes.push({ id: "k1.a.rep", kind: "condition", text: "Repression 3 or more?", test: { op: "gte", args: [{ var: "track.repression" }, 3] }, yes: "k1.a.done", no: "k1.a.pass" }, { id: "k1.a.pass", kind: "end", text: "Pass.", outcome: "pass" });
+    return run(g, twoCrack);
+  };
+  const r = mk("limitedOperation");
+  assert.equal(r.chosen.length, 1);
+  assert.deepEqual(r.path.slice(-2), ["k1.a.rep", "k1.a.done"], "the second part ran in the same space: 1 + 1 + 1");
+  assert.equal(r.outcome, "limitedOperation");
+  assert.equal(mk("operationSpecial").chosen.length, 2);
+});
