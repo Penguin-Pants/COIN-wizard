@@ -68,6 +68,20 @@ AUC and FARC (Andean Abyss), Coalition and Government (A Distant Plain) use the 
 | Rule section on each box (A Distant Plain) or none (Andean Abyss) | `ruleRef` is optional | Same |
 | Victory box with a rule section ("Victory (7.0)") or none | "Victory (8)" | Same |
 
+## Bot card sheets (done, schema 1.12.0 part F)
+
+The photos have no Jacquard bot card, so the layout comes from the owner's answers (2026-11-28, `docs/proposals/card-bots.md`) and the card text in `docs/research/coin-analysis/games/04-fire-in-the-lake.md` lines 150 to 153. A card bot prints `kit/<game>.<faction>.botcards.html` (`botCardsHtml` in `src/kit.mjs`) in place of its Non-Player sheet.
+
+| Sheet part | Bot model | Kit |
+|---|---|---|
+| Reference page: title band, Eligibility list (or the bot's own flowchart), Event rules, its own tables, Terms | `bot.eligibility`, `eventPolicy`, `priorityTables`, `measures` | Yes, one page, the same boxes as the Non-Player sheet |
+| Bot card, 63 x 88 mm, 6 a page; letter and title on top | `deck.cards[].sides[].label`, `title` | Yes |
+| Activation Number die icon | `activation` on a side | Yes, a die box with the number or formula |
+| Blue condition box, green and red arrows | condition node, `yes` and `no` | Yes: "Yes" (green) and "No" (red) name the target step or exit |
+| Operation, then its Special Activities | action node, `linked` | Yes: the Operation with its table label and max, then "then" or "with" and each Special Activity |
+| Back side (double letter) | `sides[1]` | Yes, on the next page, each row mirrored for duplex print on the long edge; a card with no back prints a plain back |
+| Shared Move and Pieces tables | `sharedTables` | Yes, once per game: `kit/<game>.shared.html` |
+
 ## Proposed order
 
 1. Non-Player sheet: one page in the layout above, built from the existing bot data. No schema change. Done.

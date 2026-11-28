@@ -1,6 +1,6 @@
 # Proposal: card-driven bot mode (plan item C1)
 
-Status: rounds 1 and 2 decided by the owner on 2026-11-26. Schema 1.12.0, one part per PR: parts A to E done (2026-11-27); parts F and G open.
+Status: rounds 1 and 2 decided by the owner on 2026-11-26. Schema 1.12.0, one part per PR: parts A to F done (2026-11-28); part G open.
 Approval: review item R7 (2026-11-26), "Design questions first, then its own version" (`docs/proposals/bot-model-gaps-2.md`).
 Model today: `coin-game/1.11.0`. Each bot has one flowchart (`nodes`), its own priority tables, Event rules and dry runs.
 
@@ -75,7 +75,7 @@ Split approved by the owner on 2026-11-27.
 | C | Q4 | Shared tables at game level, of today's kinds (space and enemy) | Done (`docs/ACCEPTANCE.md` row 35) |
 | D | Q5 | Per-bot "tracks Resources" setting | Done (`docs/ACCEPTANCE.md` row 36) |
 | E | Q6, Q7 | "Critical for" on game cards; the Eligibility rule list in place of the bot flowchart's checks | Done (`docs/ACCEPTANCE.md` row 37) |
-| F | Q11 | The bot card sheet in the kit | Open |
+| F | Q11 | The bot card sheet in the kit | Done (`docs/ACCEPTANCE.md` row 38) |
 | G | Q4 | Move and Pieces tables, a new table kind: destination, origin, keep and get rows; piece order. Design questions first | Open |
 
 Owner answers for part A, 2026-11-27:
@@ -107,6 +107,12 @@ Owner answers for part E, 2026-11-27:
 - Only card bots can have the list.
 - An Op row whose cards all fail goes to the next row that holds (FITL T5.3.8). A card bot without a list still passes (part A).
 - No row holds: the bot passes (ABB 8.2.3).
+
+Owner answers for part F, 2026-11-28:
+
+- A card bot gets real bot cards at the game's card size, 6 a page, with fronts and backs on alternating pages for duplex print. One reference page per card bot comes first: the Eligibility list (or its own flowchart), the Event rules and its own tables. `docs/SHEETS.md` has no GMT reference for bot cards.
+- A card side prints its small flowchart as text boxes. A condition has a green "Yes" arrow and a red "No" arrow that name their target, as the Non-Player sheet prints arrows. The Activation Number prints as a die icon with its number.
+- The shared tables print once, on their own page (`kit/<game>.shared.html`). Each reference page names the labels it uses.
 
 ## Deferred
 

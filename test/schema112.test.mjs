@@ -633,3 +633,58 @@ test("the editor helpers turn the rule list on and off, and edit its rows", () =
   assert.equal(b.nodes.find((n) => n.kind === "event-check").no.startsWith("$"), false, "a flowchart bot gets Pass for no Event");
   assert.deepEqual(validate(g).errors.filter((e) => e.code !== "dry-run-missing"), []);
 });
+
+// Part F (owner decision Q11 on 2026-11-26 and three layout answers on 2026-11-28): a card bot prints
+// a bot card sheet in place of its Non-Player sheet: a reference page, then its cards at the game's card
+// size, 6 a page, fronts and backs on alternating pages for duplex print. Shared tables print once.
+import { botCardsHtml, sharedTablesHtml } from "../src/kit.mjs";
+const kitOf = (g) => Object.fromEntries(buildFiles(g, { toMermaid, toMarkdown, toPolicyYaml }));
+const pagesOf = (html) => html.split('<section class="page').slice(1);
+
+test("a card bot prints a bot card sheet in place of its Non-Player sheet", () => {
+  const out = kitOf(cardGame());
+  assert.ok(out["kit/tan-war.crown.botcards.html"]);
+  assert.equal("kit/tan-war.crown.nonplayer.html" in out, false);
+  assert.ok(out["kit/tan-war.ira.nonplayer.html"], "a flowchart bot keeps its Non-Player sheet");
+  assert.equal("kit/tan-war.ira.botcards.html" in out, false);
+});
+
+test("the bot card sheet has a reference page, then card fronts and backs for duplex print", () => {
+  const g = listGame(), html = botCardsHtml(g, g.bots[0]), pages = pagesOf(html);
+  assert.equal(pages.length, 3, "reference, fronts, backs");
+  assert.match(pages[0], /Non-Player Crown/);
+  assert.match(pages[0], /Eligibility/);
+  assert.match(pages[0], /Play the Event if Critical and Effective\./);
+  assert.match(pages[0], /Event rules/);
+  assert.match(pages[0], /Crackdown <small>\(CW-1\)<\/small>/, "its own tables");
+  assert.match(pages[1], /class="card bot front"/);
+  assert.equal((pages[1].match(/class="card bot front"/g) ?? []).length, 2);
+  assert.equal((pages[2].match(/class="card bot back/g) ?? []).length, 2);
+  // Duplex on the long edge: each row of backs is mirrored, so a back sits behind its front.
+  const titles = (p) => [...p.matchAll(/<h3>([^<]*)<\/h3>/g)].map((m) => m[1]);
+  assert.deepEqual(titles(pages[1]), ["A Crackdown", "B Garrison"]);
+  assert.deepEqual(titles(pages[2]), ["AA Crackdown"]);
+  const slots = [...pages[2].matchAll(/class="card bot (gap|back blank|back)"/g)].map((m) => m[1]);
+  assert.deepEqual(slots, ["gap", "back blank", "back"], "a row of 3: the empty slot, then k2 with no back, then k1");
+});
+
+test("a card side prints its nodes as boxes with Yes and No arrows, and its Activation Number as a die", () => {
+  const g = withAN(3), html = botCardsHtml(g, g.bots[0]), front = pagesOf(html)[1];
+  assert.match(front, /<span class="die"[^>]*>3<\/span>/);
+  assert.match(front, /<p class="q">1\. Crown Resources below 1\?<\/p><p class="arr yes"><b>Yes<\/b> → Flip this bot card<\/p><p class="arr no"><b>No<\/b> → 2<\/p>/);
+  assert.match(front, /2\. Crackdown <small>\(CW-1, max 2\)<\/small>/);
+  assert.match(front, /<b>if none<\/b> → Draw the next bot card/);
+  assert.match(front, /Operation done/);
+  const back = pagesOf(botCardsHtml(g, g.bots[0]))[2];
+  assert.match(back, /<div class="bn end"><p>Pass\.<\/p><\/div>/, "an end node whose text starts with its outcome prints the text once");
+});
+
+test("shared tables print once, on their own page", () => {
+  const out = kitOf(sharedGame());
+  assert.match(out["kit/tan-war.shared.html"], /Shared tables/);
+  assert.match(out["kit/tan-war.shared.html"], /S-1/);
+  assert.match(out["kit/tan-war.crown.botcards.html"], /Shared tables used: S-1/);
+  assert.equal(/Any space with an IRA HQ|<h3>Garrison <small>\(S-1\)/.test(out["kit/tan-war.crown.botcards.html"]), false, "the shared rows do not print again");
+  assert.equal("kit/tan-war.shared.html" in kitOf(cardGame()), false);
+  assert.equal(typeof sharedTablesHtml, "function");
+});
