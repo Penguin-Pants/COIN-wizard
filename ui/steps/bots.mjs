@@ -1,5 +1,5 @@
 // Bots tab: flowchart, node editor, priority tables, Event rules, measures and dry runs. No JSON.
-import { newBot, addNode, deleteNode, graphInfo, missingCases, newDryRun, runDry, toExpect, CASES, setCardMode, addBotCard, deleteBotCard, addBack, deleteBack } from "../../src/botedit.mjs";
+import { newBot, addNode, deleteNode, graphInfo, missingCases, newDryRun, runDry, toExpect, CASES, setCardMode, addBotCard, deleteBotCard, addBack, deleteBack, setEligibility, addEligibilityRow, deleteEligibilityRow, moveEligibilityRow } from "../../src/botedit.mjs";
 import { graphSvg } from "../../src/graphsvg.mjs";
 import { aidModel, toMarkdown } from "../../src/botaid.mjs";
 import { renameId } from "../../src/validate.mjs";
@@ -32,6 +32,8 @@ const results = (S.dryResults ??= {});
 // S.botGraph is "" or "<card>/<side>" (indexes). p: its data path; flip: the side can flip.
 function graphOf(b, bi) {
   const [ci, si] = (S.botGraph ?? "").split("/").map(Number), side = b.mode === "cards" ? b.deck.cards[ci]?.sides[si] : undefined;
+  // A bot with an Eligibility rule list (part E) has no flowchart of its own: the editor shows its first card.
+  if (!side && b.mode === "cards" && b.eligibility) { S.botGraph = "0/0"; return graphOf(b, bi); }
   if (!side) { S.botGraph = ""; return { g: b, p: `bots/${bi}`, flip: false }; }
   return { g: side, p: `bots/${bi}/deck/cards/${ci}/sides/${si}`, flip: b.deck.cards[ci].sides.length === 2 };
 }
@@ -55,12 +57,22 @@ function deckPanel(b, bi) {
   const cards = b.deck.cards.map((c, ci) => `<div class="opt"><div class="grid3">${fld(`Card ${ci + 1} title`, inp(`${p}/deck/cards/${ci}/title`, c.title))}${c.sides.map((sd, si) => fld(`${si ? "Back" : "Front"} letter`, inp(`${p}/deck/cards/${ci}/sides/${si}/label`, sd.label))).join("")}</div>${c.sides.map((sd, si) => an(sd, ci, si)).join("")}<div class="row">${c.sides.map((_, si) => btn("bot-graph", `Edit ${si ? "back" : "front"} ${esc(c.sides[si].label)}`, { cls: "link", data: `data-g="${ci}/${si}"` })).join("")}${c.sides.length === 1 ? btn("bot-addback", "Add a back side", { cls: "link", data: `data-p="${p}" data-i="${ci}"` }) : confirmButton(`back-${b.id}-${c.id}`, "Remove the back side", { action: "bot-delback", data: `data-p="${p}" data-i="${ci}"` })}${one ? "" : confirmButton(`card-${b.id}-${c.id}`, "Delete card", { action: "bot-delcard", data: `data-p="${p}" data-i="${ci}"` })}</div></div>`).join("");
   return `<section class="panel"><h3>Bot deck</h3><p class="lead">The bot flowchart draws the next bot card. Each card side is a small flowchart; it can draw the next card, and a card with a back can flip.</p>
     ${fld("After a draw", sel(`${p}/deck/order`, b.deck.order, [["cycle", "the card goes to the bottom, face up (cycle)"], ["shuffle", "the card is discarded, then the deck is shuffled (shuffle)"]], { r: true }), "In one turn both draw the cards in order. A turn that draws every card passes.")}
-    ${cards}<div class="row">${btn("bot-addcard", "Add a bot card", { cls: "link", data: `data-p="${p}"` })}${confirmButton(`nocards-${b.id}`, "Remove the bot deck", { action: "bot-nocards", data: `data-p="${p}"` })}</div></section>`;
+    ${cards}<div class="row">${btn("bot-addcard", "Add a bot card", { cls: "link", data: `data-p="${p}"` })}${confirmButton(`nocards-${b.id}`, "Remove the bot deck", { action: "bot-nocards", data: `data-p="${p}"` })}</div></section>${eligibilityPanel(b, bi)}`;
+}
+// The Eligibility rule list (schema 1.12.0 part E): the first row that holds wins. It replaces the
+// Eligible and Event checks of the bot's own flowchart.
+const DO_OPTS = [["event", "Event (if Critical and Effective)"], ["operationSpecial", "Operation plus Special Activity (draw a card)"], ["limitedOperation", "Limited Operation (draw a card, 1 space)"], ["pass", "Pass"]];
+function eligibilityPanel(b, bi) {
+  const p = `bots/${bi}`;
+  if (!b.eligibility) return `<section class="panel"><h3>Eligibility</h3><p class="lead">The bot flowchart makes the Eligible and Event checks. A rule list can make them instead, as on the printed card bot sheets.</p>${confirmButton(`elig-${b.id}`, "Use an Eligibility rule list", { action: "bot-elig", data: `data-p="${p}"` })}<small> This empties the bot flowchart.</small></section>`;
+  const rows = b.eligibility.map((r, i) => `<li class="opt"><div class="grid2">${fld(`Row ${i + 1} (printed)`, inp(`${p}/eligibility/${i}/text`, r.text))}${fld("Then", sel(`${p}/eligibility/${i}/do`, r.do, DO_OPTS, { r: true }))}</div><span class="sl">If</span>${condEditor(`${p}/eligibility/${i}/when`, r.when)}<div class="row">${i ? btn("bot-eligup", "Move up", { cls: "link", data: `data-p="${p}" data-i="${i}"` }) : ""}${b.eligibility.length > 1 ? btn("bot-eligdel", "Delete row", { cls: "link", data: `data-p="${p}" data-i="${i}"` }) : ""}</div></li>`).join("");
+  return `<section class="panel"><h3>Eligibility</h3><p class="lead">An Eligible bot reads the rows in order; the first row that holds wins. An Operation row draws bot cards; when every card fails, the next row. No row holds: Pass. An Ineligible bot takes no action.</p>
+    <ol class="steps">${rows}</ol><div class="row">${btn("bot-eligadd", "Add a row", { cls: "link", data: `data-p="${p}"` })}${confirmButton(`noelig-${b.id}`, "Remove the rule list", { action: "bot-noelig", data: `data-p="${p}"` })}</div></section>`;
 }
 // Which flowchart the editor shows: the bot's own or one card side.
 function graphPicker(b) {
   if (b.mode !== "cards") return "";
-  const opts = [["", "Bot flowchart"], ...b.deck.cards.flatMap((c, ci) => c.sides.map((sd, si) => [`${ci}/${si}`, `${c.title}, side ${sd.label}`]))];
+  const opts = [...(b.eligibility ? [] : [["", "Bot flowchart"]]), ...b.deck.cards.flatMap((c, ci) => c.sides.map((sd, si) => [`${ci}/${si}`, `${c.title}, side ${sd.label}`]))];
   return `<label class="fld inline"><span>Flowchart to edit</span><select data-botgraph="1" aria-label="Flowchart to edit">${opts.map(([v, l]) => `<option value="${v}" ${v === (S.botGraph ?? "") ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></label>`;
 }
 
@@ -257,6 +269,11 @@ export const botActions = {
   "bot-graph": (d) => { S.botGraph = d.g; S.botNode = null; render(); },
   "bot-cards": (d) => { setCardMode(botOf(d.p), true); S.botGraph = ""; done(); },
   "bot-nocards": (d) => { S.confirm = null; const cleared = setCardMode(botOf(d.p), false); S.botGraph = ""; done(cleared.length ? `Removed the bot deck. Cleared branches: ${cleared.join(", ")}. Set them again.` : "Removed the bot deck."); },
+  "bot-elig": (d) => { S.confirm = null; const gone = setEligibility(botOf(d.p), true); S.botGraph = "0/0"; S.botNode = null; done(gone.length ? `The rule list replaces the bot flowchart. Removed nodes: ${gone.join(", ")}.` : undefined); },
+  "bot-noelig": (d) => { S.confirm = null; setEligibility(botOf(d.p), false); S.botGraph = ""; S.botNode = null; done("Removed the rule list. The bot flowchart makes the Eligible and Event checks again."); },
+  "bot-eligadd": (d) => { addEligibilityRow(botOf(d.p)); done(); },
+  "bot-eligdel": (d) => { deleteEligibilityRow(botOf(d.p), Number(d.i)); done(); },
+  "bot-eligup": (d) => { moveEligibilityRow(botOf(d.p), Number(d.i)); done(); },
   "bot-addcard": (d) => { const b = botOf(d.p); addBotCard(b); S.botGraph = `${b.deck.cards.length - 1}/0`; S.botNode = null; done(); },
   "bot-delcard": (d) => { S.confirm = null; deleteBotCard(botOf(d.p), Number(d.i)); S.botGraph = ""; S.botNode = null; done(); },
   "bot-addback": (d) => { const b = botOf(d.p); addBack(b, b.deck.cards[Number(d.i)]); S.botGraph = `${d.i}/1`; S.botNode = null; done(); },

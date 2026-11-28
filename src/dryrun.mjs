@@ -37,6 +37,12 @@ function activationGate(side, node, ctx, roll, rolls) {
   return { take: () => { if (stopped) return false; if (taken++ === 0) return true; const r = roll(); rolls.push(r); if (r <= n) { stopped = true; return false; } return true; }, get stopped() { return stopped; } };
 }
 
+// A gate that takes the first space only: a Limited Operation (schema 1.12.0 part E).
+function firstOnly() {
+  let taken = false;
+  return { take: () => (taken ? false : (taken = true)), get stopped() { return taken; } };
+}
+
 // The bot deck for one turn (schema 1.12.0): the dry-run patch "botDeck" sets the order (top card first)
 // and the flipped cards. Default: the deck as listed, none flipped. A flipped card shows its back.
 function deckOf(bot, state) {
@@ -294,12 +300,39 @@ export function runBot(game, bot, startState) {
   let drawn = 0, card = null, side = null;
   // Activation Number rolls (part B): one seeded source per turn, seed 1 unless the patch sets one.
   const rnd = seededRandom(state.seed ?? 1), roll = () => 1 + Math.floor(rnd() * 6), rolls = [];
-  let cur = bot.start;
+  // The Eligibility rule list (part E): "$rows" tries the next row. An Op row draws from the top of the
+  // deck; when every card fails, the next row. limited: a Limited Op row (1 space, no SA, no roll).
+  const rows = deck && bot.eligibility ? bot.eligibility : null;
+  let row = 0, limited = false;
+  const done = (outcome) => { result.outcome = outcome; if (rolls.length) result.rolls = rolls; return result; };
+  let cur = rows ? (evalExpr({ var: "eligible" }, ctx) ? "$rows" : "$ineligible") : bot.start;
   for (let i = 0; i <= bot.maxSteps; i++) {
     if (i === bot.maxSteps) throw new Error(`Bot ${bot.id} did not terminate within ${bot.maxSteps} steps`);
+    if (cur === "$ineligible") { result.path.push("ineligible"); return done("none"); }
+    if (cur === "$rows") {
+      const r = rows.findIndex((x, j) => j >= row && !!evalExpr(x.when, ctx));
+      if (r < 0) { result.path.push("elig:none"); return done("pass"); }
+      row = r + 1;
+      result.path.push(`elig:${row}`);
+      const act = rows[r].do;
+      if (act === "pass") return done("pass");
+      if (act === "event") {
+        // Critical for this faction (the game card's criticalFor) and Effective (the bot's Event rules).
+        const critical = (game.deck.cards.find((c) => c.id === state.card?.id)?.criticalFor ?? []).includes(bot.factionId);
+        const d = critical ? eventDecision(bot, state, game) : { play: false };
+        if (!d.play) continue;
+        result.side = d.side;
+        if (d.node) runEventNode(game, state, d.node, d.side, tables, result);
+        return done("event");
+      }
+      limited = act === "limitedOperation";
+      drawn = 0;
+      cur = "$draw";
+      continue;
+    }
     if (cur === "$draw") {
       if (!deck) throw new Error(`Bot ${bot.id} draws a card but is not a card bot`);
-      if (drawn === deck.order.length) { result.path.push("deck:empty"); result.outcome = "pass"; if (rolls.length) result.rolls = rolls; return result; }
+      if (drawn === deck.order.length) { result.path.push("deck:empty"); if (rows) { cur = "$rows"; continue; } return done("pass"); }
       card = deck.order[drawn++];
       side = card.sides[deck.flipped.has(card.id) ? 1 : 0];
       result.path.push(`draw:${card.id}`);
@@ -313,7 +346,8 @@ export function runBot(game, bot, startState) {
       cur = side.start;
       continue;
     }
-    const node = nodes[cur];
+    // A Limited Operation runs no linked Special Activity (part E).
+    const node = limited && nodes[cur]?.linked ? { ...nodes[cur], linked: undefined } : nodes[cur];
     if (!node) throw new Error(`Bot ${bot.id}: missing node ${cur}`);
     // A budget limits only its own action node (schema 1.11.0).
     if (node.kind !== "action") state.spend = null;
@@ -338,7 +372,8 @@ export function runBot(game, bot, startState) {
       if (node.target && !target) { result.path.push(`${node.id}:empty`); cur = node.onEmpty; continue; }
       // A piece target (schema 1.9.0): the action runs only the option made for that piece.
       const extra = target ? { $target: target, ...(picked.piece ? { $targetPiece: picked.piece } : {}) } : {};
-      const gate = activationGate(side, node, ctx, roll, rolls);
+      // A Limited Operation takes 1 space and makes no Activation roll (part E).
+      const gate = limited ? firstOnly() : activationGate(side, node, ctx, roll, rolls);
       if (node.parts) {
         if (!runParts(game, state, node, action, tables, actions, extra, result, gate)) { result.path.push(`${node.id}:empty`); cur = node.onEmpty; continue; }
         cur = node.then;
@@ -386,9 +421,8 @@ export function runBot(game, bot, startState) {
       cur = node.then;
     } else if (node.kind === "end") {
       result.path.push(node.id);
-      if (rolls.length) result.rolls = rolls;
-      result.outcome = node.outcome === "operation" && result.linked && result.linked !== "skipped" ? "operationSpecial" : node.outcome;
-      return result;
+      const op = node.outcome === "operation" || node.outcome === "operationSpecial";
+      return done(limited && op ? "limitedOperation" : node.outcome === "operation" && result.linked && result.linked !== "skipped" ? "operationSpecial" : node.outcome);
     }
   }
   throw new Error("unreachable");

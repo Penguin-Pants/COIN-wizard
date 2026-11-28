@@ -79,7 +79,11 @@ export function removeFaction(game, id) {
   delete game.setup.eligibility[id];
   delete game.rules.sequence.passGain[id];
   game.victory.perFaction = game.victory.perFaction.filter((v) => v.factionId !== id);
-  for (const c of game.deck.cards) c.order = c.order.filter((x) => x !== id);
+  for (const c of game.deck.cards) {
+    c.order = c.order.filter((x) => x !== id);
+    // Critical for (1.12.0 part E): an empty list goes.
+    if (c.criticalFor) { c.criticalFor = c.criticalFor.filter((x) => x !== id); if (!c.criticalFor.length) delete c.criticalFor; }
+  }
   game.bots = game.bots.filter((b) => b.factionId !== id);
   game.meta.factionCount = game.factions.length;
   return [

@@ -20,11 +20,13 @@ function cardEditor(c, i) {
   const refs = S.confirm === `del-${c.id}` ? cardRefs(g, c.id) : [];
   const refNote = refs.length ? `<p class="note">Deleting removes ${esc(c.id)} from: ${refs.map((r) => esc(r.label)).join("; ")}. Dry runs that use it keep the old id and show a blocker to fix.</p>` : "";
   const order = c.order.map((f, j) => sel(`${p}/order/${j}`, f, g.factions.map((x) => [x.id, x.name]), { r: true })).join("");
+  // Critical for (schema 1.12.0 part E): shown on Event cards once the game has a card bot.
+  const critical = c.type === "event" && g.bots.some((b) => b.mode === "cards") ? fld("Critical for (card bots)", `<span class="row" data-path="/${p}/criticalFor">${g.factions.map((f) => `<label class="chk"><input type="checkbox" data-crit="${esc(f.id)}" data-ci="${i}" ${(c.criticalFor ?? []).includes(f.id) ? "checked" : ""}> ${esc(f.name)}</label>`).join("")}</span>`, "A card bot plays this Event only if it is Critical for its faction.") : "";
   const sides = (c.sides ?? []).map((s, j) => `<div class="side"><b>${s.id === "unshaded" ? "Unshaded" : "Shaded"}</b><div class="grid2">${fld("Label", inp(`${p}/sides/${j}/label`, s.label))}${fld(`Text${staleChip(s)}`, area(`${p}/sides/${j}/text`, s.text, { rows: 2 }))}${fld("Lasting", sel(`${p}/sides/${j}/lasting`, s.lasting ?? "", [["", "No (one-time Event)"], ["momentum", "Momentum"], ["capability", "Capability"]], { t: "o" }), "Printed as a tag on the card. The bot reads it as \"the card's lasting type\".")}</div>${draftButton(`${p}/sides/${j}`, "text")}<h4>Effects, in order</h4><ol class="steps">${stepList(s.steps, `${p}/sides/${j}/steps`, { target: sideReadsTarget(g, c.id, s.id) })}</ol>${couldLine(s)}${addButton("steps", "Add effect", { cls: "link", data: `data-p="${p}/sides/${j}/steps"` })}</div>`).join("");
   return `<details class="card" data-k="${esc(k)}" ${isOpen(k, false) ? "open" : ""}><summary><b>${esc(c.title)}</b> <small>${c.type === "event" ? "Event" : "Scoring"} ${esc(c.id)}</small>${c.final ? ` ${chip("wait", "final")}` : ""}</summary>
     <div class="row">${moveButton("cards", "up", i)}${moveButton("cards", "down", i)}${btn("card-dup", "Duplicate", { data: `data-id="${esc(c.id)}"` })}${confirmButton(`del-${c.id}`, "Delete card", { action: "card-delete", data: `data-id="${esc(c.id)}"` })}</div>${refNote}
     <div class="grid3">${fld("Card id", `<input data-cardid="${esc(c.id)}" data-path="/${p}/id" value="${esc(c.id)}">`, "Renames it in piles, bot exceptions and dry runs.")}${fld("Title", inp(`${p}/title`, c.title, { r: true }))}${fld("Flavor text", inp(`${p}/flavor`, c.flavor ?? ""))}</div>
-    ${fld("Faction order (left acts first)", `<span class="row">${order}</span>`)}
+    ${fld("Faction order (left acts first)", `<span class="row">${order}</span>`)}${critical}
     ${c.type === "scoring" ? fld("Final scoring card", `<input type="checkbox" ${bound(`${p}/final`, "b", true)} ${c.final ? "checked" : ""}>`, "The game ends after the final card. It must be the last card of the deck.") : sides}</details>`;
 }
 
@@ -80,6 +82,14 @@ export function onDeckChange(el) {
   if (d.pilemove) {
     for (const p of S.game.deck.preparation.piles) p.events = p.events.filter((e) => e !== d.pilemove);
     if (el.value !== "") S.game.deck.preparation.piles[Number(el.value)].events.push(d.pilemove);
+    done(); return true;
+  }
+  if (d.crit) {
+    const c = S.game.deck.cards[Number(d.ci)], set = new Set(c.criticalFor ?? []);
+    if (el.checked) set.add(d.crit); else set.delete(d.crit);
+    // Kept in faction order; an empty list goes.
+    const list = S.game.factions.map((f) => f.id).filter((id) => set.has(id));
+    if (list.length) c.criticalFor = list; else delete c.criticalFor;
     done(); return true;
   }
   if (d.cardid) {
