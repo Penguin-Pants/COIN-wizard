@@ -291,6 +291,11 @@ export function validate(game) {
       (c.sides ?? []).forEach((s, j) => checkSteps(s.steps, `${p}/sides/${j}/steps`, { card: true, target: sideReadsTarget(game, c.id, s.id) }));
     }
     for (const cl of c.claimIds ?? []) if (!claimIds.has(cl)) err("missing-ref", `${p}/claimIds`, `Unknown claim ${cl}`);
+    // Critical for (1.12.0 part E): the factions for which an Event is Critical.
+    if (c.criticalFor) {
+      if (c.type !== "event") err("bad-critical", `${p}/criticalFor`, `Card ${c.id}: only an Event card can be Critical`);
+      for (const f of c.criticalFor) if (!factionIds.has(f)) err("missing-ref", `${p}/criticalFor`, `Card ${c.id} is Critical for unknown faction ${f}`);
+    }
   });
 
   // ---- faction count and solo play
@@ -349,7 +354,15 @@ function validateBot(game, bot, p, { err, warn, checkExpr: checkAny, checkSteps,
   // or exits: $draw (card bots) draws the next card; $flip (a card side with a back) turns the card.
   const cards = bot.mode === "cards" ? bot.deck.cards : [];
   const graphs = [{ nodes: bot.nodes, start: bot.start, path: p, flip: false }, ...cards.flatMap((c, ci) => c.sides.map((sd, si) => ({ nodes: sd.nodes, start: sd.start, path: `${p}/deck/cards/${ci}/sides/${si}`, flip: c.sides.length === 2, activation: sd.activation !== undefined })))];
-  for (const G of graphs) { G.ids = new Set(G.nodes.map((n) => n.id)); if (!G.ids.has(G.start)) err("missing-ref", `${G.path}/start`, `Start node not found: ${G.start}`); }
+  // The Eligibility rule list (1.12.0 part E): card bots only. With it, the bot's own flowchart is empty and starts at $draw.
+  const rows = bot.eligibility;
+  if (rows && !cards.length) err("bad-eligibility", `${p}/eligibility`, `Bot ${bot.id}: only a card bot has an Eligibility rule list`);
+  const listed = !!rows && cards.length > 0;
+  if (listed && bot.nodes.length) err("bad-eligibility", `${p}/nodes`, `Bot ${bot.id} has an Eligibility rule list, so its own flowchart must be empty. The list does its Eligible and Event checks`);
+  if (listed && bot.start !== "$draw") err("bad-eligibility", `${p}/start`, `Bot ${bot.id} has an Eligibility rule list, so its turn starts at "draw the next bot card"`);
+  if (!listed && bot.start.startsWith("$")) err("bad-eligibility", `${p}/start`, `Bot ${bot.id}: only a card bot with an Eligibility rule list starts at an exit`);
+  (rows ?? []).forEach((r, i) => { checkExpr(r.when, `${p}/eligibility/${i}/when`); if (!seq.choices.includes(r.do)) err("bad-eligibility", `${p}/eligibility/${i}/do`, `Row ${i + 1} of the Eligibility list does "${r.do}", but the rules do not allow it`); });
+  for (const G of graphs) { G.ids = new Set(G.nodes.map((n) => n.id)); if (!G.ids.has(G.start) && !(G.path === p && (listed || G.start.startsWith("$")))) err("missing-ref", `${G.path}/start`, `Start node not found: ${G.start}`); }
   // Activation Number (1.12.0 part B): a number formula per card side; noActivation only where a roll can happen.
   cards.forEach((c, ci) => c.sides.forEach((sd, si) => { if (sd.activation !== undefined) checkExpr(sd.activation, `${p}/deck/cards/${ci}/sides/${si}/activation`); }));
   for (const G of graphs) G.nodes.forEach((n, i) => {
@@ -526,11 +539,11 @@ function validateBot(game, bot, p, { err, warn, checkExpr: checkAny, checkSteps,
     const dfs = (id) => { if (color[id] === 1) return true; if (color[id] === 2) return false; color[id] = 1; const hit = step(id).some(dfs); color[id] = 2; return hit; };
     if (dfs(c.sides[0].start) || dfs(c.sides[1].start)) err("cycle", `${p}/deck/cards/${ci}`, `Bot card ${c.id} can flip back and forth with no explicit limit`);
   });
-  if (cards.length && !bot.nodes.some((n) => next(n).includes("$draw"))) warn("no-draw", p, `Card bot ${bot.id} never draws a card: no branch of its flowchart goes to "draw the next card"`);
+  if (cards.length && !listed && !bot.nodes.some((n) => next(n).includes("$draw"))) warn("no-draw", p, `Card bot ${bot.id} never draws a card: no branch of its flowchart goes to "draw the next card"`);
   // A card bot that draws every card passes (1.12.0).
   if (cards.length) outcomes.add("pass");
   if (![...outcomes].some((o) => o === "pass")) warn("no-pass", p, "No branch ends in Pass: confirm a legal fallback exists");
-  if (!bot.nodes.some((n) => n.kind === "end" && n.outcome === "none")) err("no-ineligible-path", p, "No end node for an Ineligible turn");
+  if (!listed && !bot.nodes.some((n) => n.kind === "end" && n.outcome === "none")) err("no-ineligible-path", p, "No end node for an Ineligible turn");
   // dry runs
   const needed = ["ineligible", "event-override", "no-target", "tie", "linked-sa", "fallback"];
   for (const c of needed) if (!bot.dryRuns.some((d) => d.case === c)) err("dry-run-missing", `${p}/dryRuns`, `No dry run for case "${c}"`);

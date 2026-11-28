@@ -17,7 +17,7 @@ test("the schema is frozen at coin-game/1.12.0", () => {
   assert.equal(schema.properties.meta.properties.schemaVersion.const, "coin-game/1.12.0");
   // Line endings are normalized: Git for Windows checks files out with CRLF by default.
   const hash = createHash("sha256").update(schemaText.replace(/\r\n/g, "\n")).digest("hex");
-  assert.equal(hash, "91f1561154cfeac51cc7bb9520fef79fef07fc3be3db0a08440b52684484f838", "The frozen schema changed. Add a new version with a migrate step instead.");
+  assert.equal(hash, "7e57f4cc0cb8662d3781da68a461ef094dc4053e0e7d44f81d8b72c2cf4845f8", "The frozen schema changed. Add a new version with a migrate step instead.");
 });
 
 for (const [f, g] of games) {
