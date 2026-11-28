@@ -2172,6 +2172,14 @@
           "items": {
             "$ref": "#/$defs/id"
           }
+        },
+        "criticalFor": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "description": "1.12.0 part E, Event cards only. The factions for which the Event is Critical (the card icon of the card bots)."
         }
       }
     },
@@ -2310,7 +2318,8 @@
           }
         },
         "start": {
-          "$ref": "#/$defs/id"
+          "$ref": "#/$defs/branch",
+          "description": "The first node of the bot's flowchart. 1.12.0 part E: $draw when the bot has an Eligibility rule list (its flowchart is then empty)."
         },
         "nodes": {
           "type": "array",
@@ -2392,6 +2401,7 @@
                       "event",
                       "operation",
                       "operationSpecial",
+                      "limitedOperation",
                       "pass"
                     ]
                   },
@@ -2479,6 +2489,37 @@
         "tracksResources": {
           "type": "boolean",
           "description": "1.12.0 part D. false: the bot tracks no Resources (PP 8.5.4). Its actions cost nothing, budgets have no effect, and its resource track does not change while it runs. Default true."
+        },
+        "eligibility": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "text",
+              "when",
+              "do"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "text": {
+                "type": "string",
+                "description": "The row as printed."
+              },
+              "when": {
+                "$ref": "#/$defs/expr"
+              },
+              "do": {
+                "enum": [
+                  "pass",
+                  "event",
+                  "limitedOperation",
+                  "operationSpecial"
+                ]
+              }
+            }
+          },
+          "description": "1.12.0 part E, card bots only. The Eligibility rule list: the first row whose condition holds wins. pass ends the turn. event plays the Event if the card is Critical for the faction and the Event rules hold, else the next row. limitedOperation and operationSpecial draw bot cards; when every card fails, the next row. No row holds: Pass."
         },
         "mode": {
           "enum": [

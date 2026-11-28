@@ -553,3 +553,32 @@ test("a designer turns off Resources for a bot, sees the warning and the hidden 
   assert.equal("tracksResources" in (await botOf()), false, "on is the default, so the key goes");
   assert.equal(await page.locator(".nodeform details > summary", { hasText: "Spending limit" }).count(), 1);
 }));
+
+// Schema 1.12.0 part E: the Eligibility rule list of a card bot, and "Critical for" on an Event card.
+test("a designer gives a card bot an Eligibility rule list, edits its rows, marks a Critical Event and removes the list", () => withApp(async ({ page, db }) => {
+  await botsTab(page);
+  const game = async () => { await page.waitForTimeout(1800); return JSON.parse((await db())["data/users/u1/draft"].json); };
+  await page.click('[data-a="bot-cards"]'); await frames(page);
+  await page.click('[data-a="confirm-ask"][data-key="elig-bot.crown"]'); await page.click('[data-a="bot-elig"]'); await frames(page);
+  let b = (await game()).bots[0];
+  assert.deepEqual([b.nodes, b.start, b.eligibility.map((r) => r.do)], [[], "$draw", ["event", "operationSpecial"]]);
+  assert.match(await page.innerText("#main"), /Removed nodes: cw\.start/);
+  assert.deepEqual(await page.locator("select[data-botgraph] option").evaluateAll((os) => os.map((o) => o.value)), ["0/0"], "no bot flowchart to edit");
+  await page.click('[data-a="bot-eligadd"]'); await frames(page);
+  await page.locator('select[data-b="bots/0/eligibility/2/do"]').selectOption("limitedOperation"); await frames(page);
+  await page.click('[data-a="bot-eligup"][data-i="2"]'); await frames(page);
+  b = (await game()).bots[0];
+  assert.deepEqual(b.eligibility.map((r) => r.do), ["event", "limitedOperation", "operationSpecial"]);
+  await page.click('[data-a="tab"][data-tab="deck"]'); await frames(page);
+  await page.locator("details.card > summary", { hasText: "e03" }).click(); await frames(page);
+  await page.locator('details.card[open] input[data-crit="crown"]').check(); await frames(page);
+  assert.deepEqual((await game()).deck.cards.find((c) => c.id === "e03").criticalFor, ["crown"]);
+  await page.locator('details.card[open] input[data-crit="crown"]').uncheck(); await frames(page);
+  assert.equal("criticalFor" in (await game()).deck.cards.find((c) => c.id === "e03"), false, "an empty list goes");
+  await page.click('[data-a="tab"][data-tab="bots"]'); await frames(page);
+  await page.click('[data-a="confirm-ask"][data-key="noelig-bot.crown"]'); await page.click('[data-a="bot-noelig"]'); await frames(page);
+  b = (await game()).bots[0];
+  assert.equal("eligibility" in b, false);
+  assert.equal(b.nodes.find((n) => n.kind === "event-check").no, "$draw");
+  assert.equal(await page.locator("#stepissues li.error", { hasText: "flowchart" }).count(), 0);
+}));

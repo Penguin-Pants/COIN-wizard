@@ -112,10 +112,43 @@ export function deleteBack(bot, card) {
 // botDeck patch and every $draw branch.
 export function setCardMode(bot, on) {
   if (on) { bot.mode = "cards"; if (!bot.deck) addBotCard(bot); return []; }
+  // A flowchart bot has no Eligibility rule list (part E): it gets its own flowchart back, with Pass for "no Event".
+  if (bot.eligibility) setEligibility(bot, false, false);
   delete bot.mode; delete bot.deck;
   for (const d of bot.dryRuns) delete d.patch.botDeck;
   return clearBranches(bot.nodes, "$draw");
 }
+
+// The Eligibility rule list (schema 1.12.0 part E, card bots only). On: the list does the Eligible and
+// Event checks, so the bot's own flowchart is emptied and its turn starts at $draw. Returns the ids of the
+// nodes it removed. Off: a flowchart comes back: Eligible?, then Event?, then draw (or Pass when draw is false).
+export function setEligibility(bot, on, draw = true) {
+  if (on) {
+    const gone = bot.nodes.map((n) => n.id);
+    bot.eligibility = [{ text: "Play the Event if it is Critical and Effective.", when: true, do: "event" }, { text: "Otherwise, an Operation plus Special Activity.", when: true, do: "operationSpecial" }];
+    bot.nodes = []; bot.start = "$draw";
+    return gone;
+  }
+  delete bot.eligibility;
+  if (bot.nodes.length) return [];
+  const taken = new Set(botNodes(bot).map((n) => n.id)), p = prefixOf(bot);
+  const id = (base) => { const x = freeId(taken, `${p}.${base}`); taken.add(x); return x; };
+  const [start, none, event, played] = ["start", "end-none", "event", "end-event"].map(id);
+  const pass = draw ? null : id("pass");
+  bot.nodes = [
+    { id: start, kind: "condition", text: "Eligible?", test: { var: "eligible" }, yes: event, no: none },
+    { id: none, kind: "end", text: "Ineligible: take no action.", outcome: "none" },
+    { id: event, kind: "event-check", text: "Event: apply the Event rules.", yes: played, no: draw ? "$draw" : pass },
+    { id: played, kind: "end", text: "Execute the Event.", outcome: "event" },
+    ...(pass ? [{ id: pass, kind: "end", text: "Pass.", outcome: "pass" }] : [])
+  ];
+  bot.start = start;
+  return [];
+}
+// Rows of the list: add one at the end, delete one (the list keeps one row), move one up.
+export const addEligibilityRow = (bot) => bot.eligibility.push({ text: "New row.", when: true, do: "operationSpecial" });
+export const deleteEligibilityRow = (bot, i) => { if (bot.eligibility.length > 1) bot.eligibility.splice(i, 1); };
+export const moveEligibilityRow = (bot, i) => { if (i > 0) [bot.eligibility[i - 1], bot.eligibility[i]] = [bot.eligibility[i], bot.eligibility[i - 1]]; };
 // Deletes every branch to a node id or an exit. Returns the cleared branches as "node.branch".
 const clearBranches = (nodes, to) => { const out = []; for (const n of nodes) for (const k of BRANCHES) if (n[k] === to) { delete n[k]; out.push(`${n.id}.${k}`); } return out; };
 

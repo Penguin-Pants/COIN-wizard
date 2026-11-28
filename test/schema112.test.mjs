@@ -6,7 +6,7 @@ import { validate } from "../src/validate.mjs";
 import { migrate, LATEST } from "../src/migrate.mjs";
 import { deriveState, applyPatch } from "../src/state.mjs";
 import { runBot, botNodes, tableUsers } from "../src/dryrun.mjs";
-import { addNode, setCardMode, addBotCard, deleteBotCard, addBack, deleteBack } from "../src/botedit.mjs";
+import { addNode, setCardMode, addBotCard, deleteBotCard, addBack, deleteBack, setEligibility, addEligibilityRow, deleteEligibilityRow, moveEligibilityRow } from "../src/botedit.mjs";
 import { aidModel, toMarkdown, toMermaid, toPolicyYaml, tableLabels } from "../src/botaid.mjs";
 import YAML from "yaml";
 import { nonPlayerSheetHtml } from "../src/kit.mjs";
@@ -391,6 +391,7 @@ test("the policy file of a bot holds the shared tables it uses", () => {
 // Codex review on PR 48 (four findings, each reproduced before the fix).
 import { renameCard, cardRefs } from "../src/deck.mjs";
 import { placeholderIds } from "../src/boardsuggest.mjs";
+import { removeFaction } from "../src/presets.mjs";
 
 test("renaming a card rewrites card ids and inPlay variables in shared tables", () => {
   const g = sharedGame(tan());
@@ -508,4 +509,127 @@ test("the validator warns when an action of a bot with no Resources reads them",
   const n = botNodes(g.bots[0]).find((x) => x.id === "k1.a.crack");
   n.parts = [{ text: "Crackdown.", table: n.table, steps: [{ op: "if", test: reads, then: [] }] }]; delete n.table;
   assert.ok(validate(g).warnings.some((x) => x.code === "no-resources" && x.path === "/bots/0/deck/cards/0/sides/0/nodes/1/parts/0/steps"));
+});
+
+// Part E (owner decisions Q6 and Q7 on 2026-11-26 and six answers on 2026-11-27): "Critical for" on game
+// cards and an ordered Eligibility rule list per card bot. The first row that holds wins. Pass ends the
+// turn. Event plays the Event only when the card is Critical for the bot and its Event rules hold, else
+// the next row. Op + SA and Limited Op draw cards; when every card fails, the next row. No row: Pass.
+// With a list, the bot's own flowchart is empty and starts at $draw.
+const ROW = { event: "Play the Event if Critical and Effective.", operationSpecial: "Op + SA.", limitedOperation: "Limited Op.", pass: "Pass." };
+function listGame(rows = ["event", "operationSpecial"]) {
+  const g = cardGame(), b = g.bots[0];
+  b.nodes = []; b.start = "$draw"; b.maxSteps = 30;
+  b.eligibility = rows.map((x) => (typeof x === "string" ? { text: ROW[x], when: true, do: x } : x));
+  g.deck.cards.find((c) => c.id === "e03").criticalFor = ["crown"];
+  return g;
+}
+const effective = (id) => ({ card: { id, hasEffect: true, raisesSelf: true, lowersEnemy: false } });
+
+test("an Ineligible bot with a rule list takes no action", () => {
+  const r = run(listGame(), { eligible: { crown: false } });
+  assert.deepEqual(r.path, ["ineligible"]);
+  assert.equal(r.outcome, "none");
+});
+
+test("the Event row plays a Critical and Effective Event, else the next row draws a card", () => {
+  const g = listGame(), r = run(g, effective("e03"));
+  assert.deepEqual(r.path, ["elig:1"]);
+  assert.equal(r.outcome, "event");
+  assert.equal(r.side, "unshaded");
+  assert.deepEqual(run(g, effective("e05")).path.slice(0, 3), ["elig:1", "elig:2", "draw:k1"], "e05 is not Critical for the Crown");
+  assert.deepEqual(run(g, { card: { id: "e03", hasEffect: true, raisesSelf: false, lowersEnemy: false } }).path.slice(0, 3), ["elig:1", "elig:2", "draw:k1"], "not Effective");
+});
+
+test("an Op + SA row runs the cards as in part A", () => {
+  const r = run(listGame(["operationSpecial"]));
+  assert.deepEqual(r.path, ["elig:1", "draw:k1", "k1.a.low", "k1.a.crack:empty", "draw:k2", "k2.garrison", "k2.done"]);
+  assert.equal(r.outcome, "operationSpecial");
+  assert.equal(r.linked, "crown.martial-law:cork-city");
+});
+
+test("a Limited Op row takes 1 space, runs no Special Activity and rolls nothing", () => {
+  const g = listGame(["operationSpecial"]), full = run(g, twoCrack);
+  assert.equal(full.chosen.length, 2, JSON.stringify(full));
+  const h = listGame(["limitedOperation"]);
+  h.bots[0].deck.cards[0].sides[0].activation = 0;
+  botNodes(h.bots[0]).find((n) => n.id === "k1.a.crack").linked = structuredClone(botNodes(h.bots[0]).find((n) => n.id === "k2.garrison").linked);
+  const r = run(h, twoCrack);
+  assert.deepEqual(r.path, ["elig:1", "draw:k1", "k1.a.low", "k1.a.crack", "k1.a.done"]);
+  assert.equal(r.chosen.length, 1);
+  assert.equal(r.linked, undefined);
+  assert.equal(r.rolls, undefined);
+  assert.equal(r.outcome, "limitedOperation");
+});
+
+test("when every card fails, the bot goes to the next row; with no row left it passes", () => {
+  const r = run(listGame(["operationSpecial", "limitedOperation"]), { resources: { crown: 1 } });
+  const cards = ["draw:k1", "k1.a.low", "k1.a.crack:empty", "draw:k2", "k2.garrison:empty", "deck:empty"];
+  assert.deepEqual(r.path, ["elig:1", ...cards, "elig:2", ...cards, "elig:none"]);
+  assert.equal(r.outcome, "pass");
+  const p = run(listGame([{ text: "Pass if low.", when: { op: "lt", args: [{ var: "self.resources" }, 2] }, do: "pass" }, "operationSpecial"]), { resources: { crown: 1 } });
+  assert.deepEqual(p.path, ["elig:1"]);
+  assert.equal(p.outcome, "pass");
+  assert.deepEqual(run(listGame([{ text: "Never.", when: false, do: "pass" }])).path, ["elig:none"]);
+});
+
+test("the schema and the validator accept the rule list and Critical for, and check them", () => {
+  const check = schemaCheck(), g = listGame();
+  assert.equal(check(g), true, JSON.stringify(check.errors?.slice(0, 2)));
+  assert.deepEqual(validate(g).errors.filter((e) => e.code !== "dry-run-missing"), []);
+  const errs = (h) => validate(h).errors.map((e) => `${e.code} ${e.path}`);
+  let h = listGame(); h.bots[0].nodes = tan().bots[0].nodes.slice(0, 2);
+  assert.ok(errs(h).includes("bad-eligibility /bots/0/nodes"), "a list needs an empty flowchart");
+  h = listGame(); h.bots[0].start = "k1.a.low";
+  assert.ok(errs(h).includes("bad-eligibility /bots/0/start"), "a list starts at $draw");
+  h = cardGame(); h.bots[0].start = "$draw";
+  assert.ok(errs(h).some((e) => e.startsWith("missing-ref /bots/0/start") || e.startsWith("bad-eligibility /bots/0/start")), "$draw starts only a bot with a list");
+  h = tan(); h.bots[0].eligibility = [{ text: "Pass.", when: true, do: "pass" }];
+  assert.ok(errs(h).includes("bad-eligibility /bots/0/eligibility"), "only a card bot has a list");
+  h = listGame(); h.bots[0].eligibility[0].when = { var: "nope" };
+  assert.ok(errs(h).includes("bad-var /bots/0/eligibility/0/when"));
+  h = listGame(); h.deck.cards.find((c) => c.id === "e03").criticalFor = ["nobody"];
+  assert.ok(errs(h).some((e) => e.startsWith("missing-ref /deck/cards/") && e.endsWith("/criticalFor")));
+  h = listGame(); const sc = h.deck.cards.findIndex((c) => c.type === "scoring"); h.deck.cards[sc].criticalFor = ["crown"];
+  assert.ok(errs(h).includes(`bad-critical /deck/cards/${sc}/criticalFor`), "only an Event card is Critical");
+  h = listGame(); h.rules.sequence.choices = h.rules.sequence.choices.filter((c) => c !== "event");
+  assert.ok(errs(h).includes("bad-eligibility /bots/0/eligibility/0/do"), "the rules must allow the row's action");
+  h = listGame(); h.bots[0].eligibility[0].do = "operation";
+  assert.equal(check(h), false);
+});
+
+test("the bot aid prints the rule list", () => {
+  const g = listGame(["event", { text: "If 2nd Eligible.", when: { op: "eq", args: [{ var: "turn.position" }, 2] }, do: "limitedOperation" }, "operationSpecial"]);
+  const md = toMarkdown(aidModel(g, g.bots[0]));
+  assert.match(md, /## Eligibility \(the first row that holds wins\)/);
+  assert.match(md, /1\. Play the Event if Critical and Effective\. Play the Event if it is Critical for this faction and the Event rules say to play it; else go to the next row\./);
+  assert.match(md, /2\. If 2nd Eligible\. Limited Operation: draw a bot card\. Take 1 space, with no Special Activity and no Activation roll\. If every card fails, go to the next row\./);
+  assert.match(md, /No row holds: Pass and gain \d Resources?\./);
+  assert.doesNotMatch(md, /## Steps \(follow in order\)/, "the bot has no flowchart of its own");
+});
+
+test("a faction delete removes it from Critical for; a card rename keeps rule lists in step", () => {
+  const g = listGame(); g.bots[0].eligibility[0].when = { op: "eq", args: [{ var: "card.id" }, "e03"] };
+  assert.equal(renameCard(g, "e03", "e03x").bots[0].eligibility[0].when.args[1], "e03x");
+  removeFaction(g, "crown");
+  assert.deepEqual(g.deck.cards.find((c) => c.id === "e03").criticalFor ?? [], []);
+});
+
+test("the editor helpers turn the rule list on and off, and edit its rows", () => {
+  const g = cardGame(), b = g.bots[0];
+  assert.deepEqual(setEligibility(b, true), ["cw.start", "cw.end-none", "cw.event", "cw.end-event"]);
+  assert.deepEqual([b.nodes, b.start, b.eligibility.map((r) => r.do)], [[], "$draw", ["event", "operationSpecial"]]);
+  assert.deepEqual(validate(g).errors.filter((e) => e.code !== "dry-run-missing"), []);
+  addEligibilityRow(b); moveEligibilityRow(b, 2);
+  assert.deepEqual(b.eligibility.map((r) => r.text), ["Play the Event if it is Critical and Effective.", "New row.", "Otherwise, an Operation plus Special Activity."]);
+  deleteEligibilityRow(b, 1); deleteEligibilityRow(b, 0); deleteEligibilityRow(b, 0);
+  assert.equal(b.eligibility.length, 1, "the list keeps one row");
+  setEligibility(b, false);
+  assert.equal("eligibility" in b, false);
+  assert.deepEqual(b.nodes.find((n) => n.kind === "event-check").no, "$draw");
+  assert.deepEqual(validate(g).errors.filter((e) => e.code !== "dry-run-missing"), [], "the flowchart comes back complete");
+  setEligibility(b, true); setCardMode(b, false);
+  assert.equal("eligibility" in b, false);
+  assert.equal(b.nodes.find((n) => n.kind === "event-check").no.startsWith("$"), false, "a flowchart bot gets Pass for no Event");
+  assert.deepEqual(validate(g).errors.filter((e) => e.code !== "dry-run-missing"), []);
 });
