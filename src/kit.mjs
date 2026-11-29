@@ -2,12 +2,12 @@
 import { opinionName } from "./opinion.mjs";
 import { aidModel, toHtml, stepNumbers, tableLabels, policyOf } from "./botaid.mjs";
 import { graphSvg } from "./graphsvg.mjs";
-import { linkedOf, cardLasting, EXIT_TEXT, tablesOf } from "./dryrun.mjs";
+import { linkedOf, cardLasting, EXIT_TEXT, tablesOf, tableUsers, usesTable } from "./dryrun.mjs";
 import { choiceCounts } from "./effects.mjs";
-import { condText, stepText, budgetText, controllerName } from "./plain.mjs";
+import { condText, stepText, budgetText, controllerName, valueText } from "./plain.mjs";
 import { setupControl } from "./expr.mjs";
 import { tracksResources } from "./state.mjs";
-import { toCond } from "./exprmodel.mjs";
+import { toCond, toValue } from "./exprmodel.mjs";
 import { voronoi, FRAME } from "./mapplace.mjs";
 
 const condTextOf = (g, e) => condText(toCond(e), g);
@@ -119,7 +119,7 @@ export function rulebookMd(g) {
 // Print layout. No paper size is forced: every page box fits inside both Letter and A4
 // with 10 mm margins (190 x 259 mm usable), and cards and aid sections never break across pages.
 const CSS = "@page{margin:10mm}*{box-sizing:border-box}body{font:9.5pt system-ui,sans-serif;margin:0;color:#111}.page{width:190mm;break-after:page;page-break-after:always}.page:last-of-type{break-after:auto;page-break-after:auto}.note{font-size:8.5pt;margin:0 0 3mm}.draft{font-weight:700;letter-spacing:.08em}"
-  + ".cards{display:grid;grid-template-columns:repeat(3,63mm);grid-auto-rows:88mm;gap:0;width:189mm}.card{width:63mm;height:88mm;border:0.3mm dashed #777;padding:3mm;overflow:hidden;break-inside:avoid;page-break-inside:avoid;position:relative;font-size:8pt;display:flex;flex-direction:column;gap:1mm}.card h3{margin:0;font-size:10pt}.ord{display:flex;gap:1mm}.ord svg{width:7mm;height:7mm}.side{border-top:0.3mm solid #999;padding-top:1mm}.shaded{background:#e8e8e8}.i{font-style:italic}.cid{margin-top:auto;font-size:7pt}.lasting{font-size:7pt;font-weight:700;text-transform:uppercase;border:0.2mm solid #111;padding:0 0.8mm}"
+  + ".cards{display:grid;grid-template-columns:repeat(3,63mm);grid-auto-rows:88mm;gap:0;width:189mm}.card{width:63mm;height:88mm;border:0.3mm dashed #777;padding:3mm;overflow:hidden;break-inside:avoid;page-break-inside:avoid;position:relative;font-size:8pt;display:flex;flex-direction:column;gap:1mm}.card h3{margin:0;font-size:10pt}.ord{display:flex;gap:1mm}.ord svg{width:7mm;height:7mm}.side{border-top:0.3mm solid #999;padding-top:1mm}.shaded{background:#e8e8e8}.i{font-style:italic}.cid{margin-top:auto;font-size:7pt}.lasting{font-size:7pt;font-weight:700;text-transform:uppercase;border:0.2mm solid #111;padding:0 0.8mm}.card.bot{gap:0.8mm}.card.bot .bh{display:flex;justify-content:space-between;align-items:center;border-bottom:0.5mm solid var(--f)}.card.bot h3{font-size:9.5pt}.die{display:inline-flex;align-items:center;justify-content:center;min-width:6mm;height:6mm;border:0.4mm solid #111;border-radius:1mm;font-weight:700}.bn{border:0.3mm solid #444;border-radius:1mm;padding:0.6mm 1mm;font-size:7pt}.bn p{margin:0}.bn .q{font-weight:600}.bn.end{background:#f2f2f2}.arr.yes b{color:#1b7f2a}.arr.no b{color:#b3261e}.card.gap{border:none}.card.blank{justify-content:center;align-items:center}.bb{font-weight:700;color:var(--f)}"
   + ".toks{display:flex;flex-wrap:wrap;gap:1.5mm}.tok svg{width:15mm;height:15mm;display:block}.grp{break-inside:avoid;page-break-inside:avoid;margin:0 0 3mm}.grp h2{font-size:10pt;margin:0 0 1mm}"
   + ".band{display:flex;gap:3mm;align-items:center;border-left:4mm solid var(--f);padding:2mm 3mm;margin:0 0 3mm;background:#f2f2f2}.band svg{width:10mm;height:10mm}.band h1{font-size:14pt;margin:0}.cols{columns:2;column-gap:6mm}.aidsec{break-inside:avoid;page-break-inside:avoid;margin:0 0 4mm;border-top:0.6mm solid var(--f);padding-top:1.5mm}.aidsec h2{font-size:10.5pt;margin:0 0 1.5mm}.aidsec h3{font-size:9.5pt;margin:2mm 0 0.5mm}.aidsec p{margin:0 0 1mm}.where{font-style:italic}.sheethead{display:flex;justify-content:center;align-items:center;gap:4mm;margin:0 0 1mm}.sheethead svg{width:11mm;height:11mm}.sheethead h1{font-size:20pt;margin:0}.sheetcols{display:grid;grid-template-columns:1fr 1fr;gap:4mm}.col h2{font-size:12pt;margin:0 0 1.5mm;text-align:center;color:var(--f)}.box{border:0.5mm solid #222;border-radius:2mm;padding:1.5mm 2mm;margin:0 0 3mm;break-inside:avoid;page-break-inside:avoid;font-size:8.5pt}.box p{margin:0 0 0.6mm;padding-left:3mm;text-indent:-3mm}.bt{display:flex;justify-content:space-between;align-items:baseline;gap:2mm;border-bottom:0.5mm solid var(--f);margin:0 0 1mm}.bt h3{font-size:11pt;margin:0}.bt small{font-weight:400;font-size:8pt}.tag{font-weight:700;font-size:8pt;color:var(--f);white-space:nowrap}.box.sa{background:color-mix(in srgb,var(--f) 14%,#fff)}.vic p.mine{background:color-mix(in srgb,var(--f) 28%,#fff);font-weight:600}.vic .i{font-style:italic;text-indent:0}.card-size,.counter-size{border:0.3mm solid #111;flex:none}.card-size{padding:3mm}.counter-size svg{width:100%;height:100%;display:block}.ruler{display:block}table{border-collapse:collapse;width:100%}td,th{border-bottom:0.2mm solid #bbb;text-align:left;padding:0.6mm 1mm;font-size:8.5pt}"
   + ".np{font-size:8pt}.npgrid{display:grid;grid-template-columns:42mm 1fr 1fr;gap:3mm;align-items:start}.np .col h2{font-size:12pt;margin:0 0 1.5mm;text-align:center;color:var(--f)}.np .box{font-size:8pt}.np .box p{margin:0 0 0.5mm}.np .where{font-style:italic;padding-left:0;text-indent:0}.np .pr{padding-left:4mm;text-indent:-4mm}.tb{background:color-mix(in srgb,var(--f) 22%,#fff);border-radius:1mm;padding:0.5mm 1.5mm;margin:0.5mm 0 1mm}.arr{font-size:7.5pt;color:#333;text-indent:0;padding-left:0}.arr b{color:var(--f)}.skip{font-style:italic;text-align:right;text-indent:0}.box.evt{background:#f2f2f2}.gate{font-weight:600;border-bottom:0.2mm solid #999;padding-bottom:0.5mm}.gate b{color:var(--f)}.dia{margin:0 0 3mm;break-inside:avoid;page-break-inside:avoid}.dia .q{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:color-mix(in srgb,var(--f) 22%,#fff);margin:0;padding:6mm 7mm;text-align:center;font-weight:600;font-size:7.5pt;min-height:22mm;display:flex;align-items:center;justify-content:center}.dia .arr{text-align:center;margin:0.3mm 0}.evi{break-inside:avoid;page-break-inside:avoid;border-top:0.6mm solid var(--f);margin-top:2mm;padding-top:1mm}.evi h2{font-size:12pt;margin:0 0 1mm}.evi p{margin:0 0 0.6mm;padding-left:4mm;text-indent:-4mm}.foot{font-size:7pt;color:#333;margin:1mm 0 0}.terms{font-size:7.5pt;margin:1mm 0 0}.part .pt{font-weight:600;margin:1mm 0 0}"
@@ -238,6 +238,18 @@ const LET = (l) => (/^[a-z]$/.test(l) ? String.fromCodePoint(0x24d0 + l.charCode
 const TIMING = { after: "then", during: "with", before: "before" };
 const END = { none: "No action", event: "Event", operation: "Operation done", operationSpecial: "Operation plus Special Activity done", pass: "Pass" };
 
+// The rows of a priority table as the Non-Player sheet and the bot card sheet print them: numbered
+// steps, a step's own tie-breaks under it, the table's shaded lettered tie-breaks, then the last tie rule.
+function prioHtml(g, t) {
+  // A table that selects several spaces breaks its last ties by space name, not by the die (pick in src/dryrun.mjs).
+  const byName = (t) => (t.select === "all" && t.scope !== "opponent" ? '<p class="pr">Still tied: take spaces in alphabetical order of name.</p>' : "");
+  // A sequence table (schema 1.7.0) says how its rows are read: in order, each as far as possible.
+  const seq = (t) => (t.mode === "sequence" && t.select === "all" && t.scope !== "opponent" && t.steps.length > 1 ? `<p class="pr">Work down ${NUM(t.steps[0].n)} to ${NUM(t.steps.at(-1).n)} in order, each as far as possible.</p>` : "");
+  // Tie-breaks: a step's own (1.7.0) print under that step; the table's print after the steps.
+  const tbs = (list, cls) => (list?.length ? `<div class="${cls}">${list.map((x) => `<p>${LET(x.letter)} ${h(x.text)} (${x.order === "max" ? "highest" : "lowest"} wins)</p>`).join("")}</div>` : "");
+  return `${seq(t)}${t.steps.map((s) => `<p class="pr">${NUM(s.n)} ${h(s.text)}${s.target ? ` <i>Target: ${h(g.factions.find((f) => f.id === s.target)?.name ?? s.target)}.</i>` : ""}${s.piece ? ` <i>Target: ${h((() => { const f = g.factions.find((x) => x.pieces.some((p) => p.id === s.piece)); return f ? `${f.pieces.find((p) => p.id === s.piece).name} (${f.name})` : s.piece; })())}.</i>` : ""}</p>${tbs(s.tiebreak, "tb step")}`).join("")}${tbs(t.tiebreak, "tb")}${byName(t)}`;
+}
+
 export function nonPlayerSheetHtml(g, bot) {
   const f = faction(g, bot.factionId);
   const { num, nodes } = stepNumbers(bot);
@@ -251,13 +263,7 @@ export function nonPlayerSheetHtml(g, bot) {
   const where = (a) => (!a || a.targets === true ? "" : `<p class="where">Where ${h(condTextOf(g, a.targets))}.</p>`);
   // The printed max is what a dry run takes: the table limit, capped by the action's maxSpaces (src/dryrun.mjs).
   const max = (t, a) => (t.scope === "opponent" ? "" : `<span class="tag">max ${Math.min(t.select === "all" ? t.limit : 1, a?.maxSpaces ?? Infinity)}</span>`);
-  // A table that selects several spaces breaks its last ties by space name, not by the die (pick in src/dryrun.mjs).
-  const byName = (t) => (t.select === "all" && t.scope !== "opponent" ? '<p class="pr">Still tied: take spaces in alphabetical order of name.</p>' : "");
-  // A sequence table (schema 1.7.0) says how its rows are read: in order, each as far as possible.
-  const seq = (t) => (t.mode === "sequence" && t.select === "all" && t.scope !== "opponent" && t.steps.length > 1 ? `<p class="pr">Work down ${NUM(t.steps[0].n)} to ${NUM(t.steps.at(-1).n)} in order, each as far as possible.</p>` : "");
-  // Tie-breaks: a step's own (1.7.0) print under that step; the table's print after the steps.
-  const tbs = (list, cls) => (list?.length ? `<div class="${cls}">${list.map((x) => `<p>${LET(x.letter)} ${h(x.text)} (${x.order === "max" ? "highest" : "lowest"} wins)</p>`).join("")}</div>` : "");
-  const prio = (t) => `${seq(t)}${t.steps.map((s) => `<p class="pr">${NUM(s.n)} ${h(s.text)}${s.target ? ` <i>Target: ${h(g.factions.find((f) => f.id === s.target)?.name ?? s.target)}.</i>` : ""}${s.piece ? ` <i>Target: ${h((() => { const f = g.factions.find((x) => x.pieces.some((p) => p.id === s.piece)); return f ? `${f.pieces.find((p) => p.id === s.piece).name} (${f.name})` : s.piece; })())}.</i>` : ""}</p>${tbs(s.tiebreak, "tb step")}`).join("")}${tbs(t.tiebreak, "tb")}${byName(t)}`;
+  const prio = (t) => prioHtml(g, t);
   const title = (name, t, a) => `<div class="bt"><h3>${h(name)} <small>(${labels[t.id]})</small></h3>${max(t, a)}</div>`;
 
   const evNodes = order.filter((n) => n.kind === "event-check");
@@ -323,13 +329,9 @@ export function nonPlayerSheetHtml(g, bot) {
   const lasting = (o) => cardLasting(g, bot, o.cardId);
   const lastingOvs = ep.overrides.filter((o) => lasting(o) !== "none");
   const evi = `<section class="evi"><h2>Event Instructions</h2>${ep.overrides.filter((o) => lasting(o) === "none").map((o) => `<p><b>${h(card(o.cardId))}:</b> ${h(o.plain)}${playSide(o)}${ovNode(o)}</p>${ovRows(o)}`).join("") || "<p>None.</p>"}</section>${lastingOvs.length ? `<section class="evi"><h2>Momentum, Capability</h2>${lastingOvs.map((o) => `<p><b>${h(card(o.cardId))}</b> (${LASTING[lasting(o)]}): ${h(o.plain)}${playSide(o)}${ovNode(o)}</p>${ovRows(o)}`).join("")}</section>` : ""}`;
-  const terms = bot.measures.length ? `<div class="terms"><b>Terms.</b> ${bot.measures.map((m) => `<b>${h(m.name)}:</b> ${h(m.plain)}`).join(" ")}</div>` : "";
-  const gain = g.rules.sequence.passGain[bot.factionId] ?? 0;
-  const pass = res ? `Pass: gain ${gain} Resource${gain === 1 ? "" : "s"}.` : "This bot tracks no Resources: its actions cost nothing, and it never gains or spends Resources.";
-  const foot = `<p class="foot">Ties after the lettered tie-breaks, when one space or faction is chosen: ${h(bot.randomization.eligibleSet)} ${h(bot.randomization.procedure)} ${pass}</p>`;
   const sym = shapeSvg(g, f);
   const body = `<section class="page np" style="--f:${f.color}"><div class="sheethead">${sym}<h1>Non-Player ${h(f.name)}</h1>${sym}</div>${head(g, "Non-Player sheet")}
-    <div class="npgrid"><div class="col flow">${evt}${dias}</div><div class="col ops"><h2>Operations</h2>${ops || "<p>None.</p>"}</div><div class="col sas"><h2>Special Activities</h2>${saBoxes || "<p>None.</p>"}${scoring}</div></div>${evi}${terms}${foot}</section>`;
+    <div class="npgrid"><div class="col flow">${evt}${dias}</div><div class="col ops"><h2>Operations</h2>${ops || "<p>None.</p>"}</div><div class="col sas"><h2>Special Activities</h2>${saBoxes || "<p>None.</p>"}${scoring}</div></div>${evi}${termsFoot(g, bot)}</section>`;
   return doc(g, `Non-Player ${f.name} sheet`, body);
 }
 
@@ -384,6 +386,87 @@ export function listsHtml(g) {
   return doc(g, "Card and Spaces list", body);
 }
 
+// The Terms line and the foot of the Non-Player sheet and the bot card sheet: last ties and Pass.
+function termsFoot(g, bot) {
+  const terms = bot.measures.length ? `<div class="terms"><b>Terms.</b> ${bot.measures.map((m) => `<b>${h(m.name)}:</b> ${h(m.plain)}`).join(" ")}</div>` : "";
+  const gain = g.rules.sequence.passGain[bot.factionId] ?? 0;
+  // A bot that tracks no Resources (1.12.0 part D) gains nothing on Pass.
+  const pass = tracksResources(bot) ? `Pass: gain ${gain} Resource${gain === 1 ? "" : "s"}.` : "This bot tracks no Resources: its actions cost nothing, and it never gains or spends Resources.";
+  return `${terms}<p class="foot">Ties after the lettered tie-breaks, when one space or faction is chosen: ${h(bot.randomization.eligibleSet)} ${h(bot.randomization.procedure)} ${pass}</p>`;
+}
+
+// A table's box title: the action (or phase) that uses it, then its label (CW-1, S-1) and its max.
+function tableTitle(g, bot, t, labels) {
+  const act = (id) => g.actions.find((a) => a.id === id);
+  const u = bot ? tableUsers(bot, t.id)[0] : null;
+  const L = u && linkedOf(u).find((l) => l.table === t.id);
+  const a = u && (L ? act(L.action) : act(u.action));
+  const name = t.scope === "opponent" ? "Target" : a?.name ?? (u?.phaseId ? g.rules.scoring.phases.find((p) => p.id === u.phaseId)?.name : null) ?? "Table";
+  const max = t.scope === "opponent" ? "" : `<span class="tag">max ${Math.min(t.select === "all" ? t.limit : 1, a?.maxSpaces ?? Infinity)}</span>`;
+  return `<div class="bt"><h3>${h(name)} <small>(${labels[t.id]})</small></h3>${max}</div>`;
+}
+
+// Bot card sheet (schema 1.12.0 part F; owner answers 2026-11-28): one per card bot, in place of its
+// Non-Player sheet. A reference page, then the bot cards at the game's card size (63 x 88 mm), 6 a page.
+// Fronts and backs alternate pages for duplex print on the long edge: each row of backs is mirrored, so
+// a back sits behind its front. A card side prints its nodes as text boxes; arrows name their target.
+export function botCardsHtml(g, bot) {
+  const f = faction(g, bot.factionId), labels = tableLabels(bot, g), aid = aidModel(g, bot);
+  const act = (id) => g.actions.find((a) => a.id === id);
+  const table = (id) => tablesOf(g, bot).find((t) => t.id === id);
+  const sideHtml = (c, sd, cls) => {
+    const { num, nodes } = stepNumbers(sd);
+    const to = (id) => EXIT_TEXT[id] ?? (nodes[id]?.kind === "end" ? END[nodes[id].outcome] : num[id] ? String(num[id]) : id);
+    const arrow = (k, label, id) => `<p class="arr ${k}"><b>${label}</b> → ${h(to(id))}</p>`;
+    const box = (n) => {
+      if (n.kind === "condition") return `<div class="bn cond"><p class="q">${num[n.id]}. ${h(n.text)}</p>${arrow("yes", "Yes", n.yes)}${arrow("no", "No", n.no)}</div>`;
+      if (n.kind === "event-check") return `<div class="bn cond"><p class="q">${num[n.id]}. ${h(n.text)}</p>${arrow("yes", "Event", n.yes)}${arrow("no", "No Event", n.no)}</div>`;
+      if (n.kind === "end") return `<div class="bn end"><p>${h(n.text.startsWith(END[n.outcome]) ? n.text : `${END[n.outcome]}: ${n.text}`)}</p></div>`;
+      const a = act(n.action), t = table(n.table);
+      const tl = n.parts ? n.parts.map((pt) => labels[pt.table] ?? pt.table).join(", ") : `${labels[n.table] ?? n.table}, max ${Math.min(t?.select === "all" ? t.limit : 1, a?.maxSpaces ?? Infinity)}`;
+      const sa = linkedOf(n).map((l, i) => `<p class="arr"><b>${i ? "if none" : TIMING[l.timing] ?? "then"}</b> ${h(act(l.action)?.name ?? l.action)} (${labels[l.table] ?? l.table})</p>`).join("");
+      return `<div class="bn op"><p class="q">${num[n.id]}. ${h(a?.name ?? n.action)} <small>(${tl})</small></p>${n.noActivation ? '<p class="arr">No Activation roll.</p>' : ""}${sa}${arrow("yes", "done", n.then)}${arrow("no", "if none", n.onEmpty)}</div>`;
+    };
+    const first = nodes[sd.start];
+    const body = first?.kind === "end" ? box(first) : sd.nodes.filter((n) => n.kind !== "end").sort((x, y) => num[x.id] - num[y.id]).map(box).join("");
+    const die = sd.activation === undefined ? "" : `<span class="die" title="Activation Number">${h(valueText(toValue(sd.activation), g))}</span>`;
+    return `<div class="card bot ${cls}"><div class="bh"><h3>${h(sd.label)} ${h(c.title)}</h3>${die}</div>${body}<div class="cid">${h(f.name)} bot card${draftNote(g) ? " DRAFT" : ""}</div></div>`;
+  };
+  const cards = bot.deck.cards;
+  const fronts = cards.map((c) => sideHtml(c, c.sides[0], "front"));
+  const backs = cards.map((c) => (c.sides[1] ? sideHtml(c, c.sides[1], "back") : `<div class="card bot back blank"><p class="bb">${h(f.name)} bot card</p></div>`));
+  const gap = '<div class="card bot gap"></div>';
+  const mirror = (list) => pages(list, 3).flatMap((row) => [...row, ...Array(3 - row.length).fill(gap)].reverse());
+  const style = `style="--f:${f.color}"`;
+  const cardPages = pages(fronts, 6).flatMap((p, i) => [
+    `<section class="page" ${style}><p class="note">Fronts. Print both sides on the long edge, then cut on the dashed lines.</p><div class="cards">${p.join("")}</div></section>`,
+    `<section class="page" ${style}><p class="note">Backs.</p><div class="cards">${mirror(backs.slice(i * 6, i * 6 + 6)).join("")}</div></section>`]);
+  // Reference page: Eligibility (or the bot's own flowchart), Event rules, own tables, shared labels used.
+  const ep = bot.eventPolicy;
+  const flow = aid.eligibility
+    ? `<section class="box"><div class="bt"><h3>Eligibility</h3><small>the first row that holds wins</small></div>${aid.eligibility.rows.map((r) => `<p>${r.n}. ${h(r.text)}</p>`).join("")}<p>${h(aid.eligibility.none)}</p></section>`
+    : `<section class="box"><div class="bt"><h3>Bot flowchart</h3></div>${aid.steps.map((st) => `<p>${st.n}. ${h(st.text)}</p>`).join("")}</section>`;
+  const card = (id) => g.deck.cards.find((c) => c.id === id)?.title ?? id.toUpperCase();
+  const events = `<section class="box evt"><div class="bt"><h3>Event rules</h3></div><p>${h(ep.plain)}</p><p><b>Side:</b> ${ep.side === "shaded" ? "Shaded" : "Unshaded"}. <b>Play if:</b> ${h(condTextOf(g, ep.playIf))}.</p>${ep.overrides.map((o) => `<p><b>${h(card(o.cardId))}:</b> ${h(o.plain)}</p>`).join("")}</section>`;
+  const own = bot.priorityTables.map((t) => `<section class="box op">${tableTitle(g, bot, t, labels)}${prioHtml(g, t)}</section>`).join("");
+  const shared = (g.sharedTables ?? []).filter((t) => usesTable(bot, t.id)).map((t) => labels[t.id]);
+  const sym = shapeSvg(g, f);
+  const ref = `<section class="page np" ${style}><div class="sheethead">${sym}<h1>Non-Player ${h(f.name)}</h1>${sym}</div>${head(g, "bot card sheet")}
+    <p class="note">Each turn, draw the next ${h(f.name)} bot card when a step says so and follow its face-up side. ${bot.deck.order === "cycle" ? "A drawn card goes to the bottom of the deck, face up." : "A drawn card is discarded; shuffle the deck after the turn."}</p>
+    <div class="cols">${flow}${events}${own}</div>${shared.length ? `<p class="note">Shared tables used: ${shared.join(", ")} (shared table sheet).</p>` : ""}${termsFoot(g, bot)}</section>`;
+  return doc(g, `Non-Player ${f.name} bot cards`, ref + cardPages.join(""));
+}
+
+// Shared tables (schema 1.12.0 part C), printed once for the game (part F). "" when the game has none.
+export function sharedTablesHtml(g) {
+  const list = g.sharedTables ?? [];
+  if (!list.length) return "";
+  const labels = tableLabels({ priorityTables: [] }, g);
+  const users = (t) => g.bots.filter((b) => usesTable(b, t.id));
+  const boxes = list.map((t) => { const u = users(t)[0]; return `<section class="box op" style="--f:${u ? faction(g, u.factionId)?.color : "#555"}">${tableTitle(g, u, t, labels)}${prioHtml(g, t)}<p class="arr">Used by: ${users(t).map((b) => h(faction(g, b.factionId)?.name ?? b.factionId)).join(", ") || "no bot"}.</p></section>`; }).join("");
+  return doc(g, "shared tables", `<section class="page np">${head(g, "shared tables")}<div class="band2"><h1>Shared tables</h1></div><div class="cols">${boxes}</div></section>`);
+}
+
 // All files of the print kit and exports, as [path, text] pairs.
 export function buildFiles(g, { toMermaid, toMarkdown, toPolicyYaml }) {
   const id = g.meta.gameId;
@@ -399,7 +482,9 @@ export function buildFiles(g, { toMermaid, toMarkdown, toPolicyYaml }) {
     [`kit/${id}.sequence.html`, sequenceHtml(g)],
     [`kit/${id}.lists.html`, listsHtml(g)],
     ...g.factions.map((f) => [`kit/${id}.${f.id}.aid.html`, factionAidHtml(g, f)]),
-    ...g.bots.map((b) => [`kit/${id}.${b.factionId}.nonplayer.html`, nonPlayerSheetHtml(g, b)])
+    // A card bot (1.12.0 part F) prints its bot card sheet in place of the Non-Player sheet.
+    ...g.bots.map((b) => (b.mode === "cards" ? [`kit/${id}.${b.factionId}.botcards.html`, botCardsHtml(g, b)] : [`kit/${id}.${b.factionId}.nonplayer.html`, nonPlayerSheetHtml(g, b)])),
+    ...((g.sharedTables ?? []).length ? [[`kit/${id}.shared.html`, sharedTablesHtml(g)]] : [])
   ];
   const draft = draftNote(g);
   for (const bot of g.bots) {

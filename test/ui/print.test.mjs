@@ -70,6 +70,30 @@ for (const [g, out] of kits) {
 }
 
 // The Event card flow reads left to right in rows: 1st Eligible box, arrow, 2nd Eligible box, then Adjust Eligibility.
+// Schema 1.12.0 part F: a card bot prints a reference page, then its bot cards (6 a page, fronts and backs
+// on alternating pages), and the shared tables print once. Seven cards fill two pages of fronts.
+test("a card bot's bot card sheet and the shared tables print at Letter and A4", async () => {
+  const g = JSON.parse(readFileSync("examples/tan-war.game.json", "utf8")), b = g.bots[0];
+  const garrison = b.nodes.find((n) => n.id === "cw.garrison");
+  b.mode = "cards"; b.nodes = []; b.start = "$draw"; b.maxSteps = 40;
+  b.eligibility = [{ text: "Play the Event if Critical and Effective.", when: true, do: "event" }, { text: "If 2nd Eligible.", when: { op: "eq", args: [{ var: "turn.position" }, 2] }, do: "limitedOperation" }, { text: "Otherwise.", when: true, do: "operationSpecial" }];
+  b.deck = { order: "cycle", cards: Array.from({ length: 7 }, (_, i) => ({ id: `k${i}`, title: `Card ${i + 1}`, sides: [
+    { id: "front", label: "ABCDEFG"[i], start: `k${i}.low`, activation: 2, nodes: [
+      { id: `k${i}.low`, kind: "condition", text: "Crown Resources below 1?", test: { op: "lt", args: [{ var: "self.resources" }, 1] }, yes: "$flip", no: `k${i}.op` },
+      { id: `k${i}.op`, kind: "action", text: "Garrison.", action: "crown.garrison", table: "cw.t.garrison", linked: garrison.linked, then: `k${i}.done`, onEmpty: "$draw" },
+      { id: `k${i}.done`, kind: "end", text: "Operation done.", outcome: "operation" }] },
+    ...(i % 2 ? [] : [{ id: "back", label: "ABCDEFG"[i].repeat(2), start: `k${i}.pass`, nodes: [{ id: `k${i}.pass`, kind: "end", text: "Pass.", outcome: "pass" }] }])] })) };
+  g.sharedTables = b.priorityTables.splice(b.priorityTables.findIndex((t) => t.id === "cw.t.garrison"), 1);
+  const out = Object.fromEntries(buildFiles(g, { toMermaid, toMarkdown, toPolicyYaml }));
+  for (const [file, n] of [["kit/tan-war.crown.botcards.html", 5], ["kit/tan-war.shared.html", 1]]) {
+    const r = await check(out[file]);
+    assert.equal(r.boxes.length, n, file);
+    for (const x of r.boxes) { assert.ok(x.w <= 190 * MM + 1, `${file} width ${x.w / MM} mm`); assert.ok(x.h <= 259 * MM + 1, `${file} height ${x.h / MM} mm`); }
+    assert.deepEqual(r.counts, { Letter: n, A4: n }, file);
+    assert.ok(r.units.every((x) => x === "avoid"), file);
+  }
+});
+
 test("the Sequence of Play flow keeps its columns: 1st choice, arrow, 2nd options, Adjust Eligibility", async () => {
   const [g, out] = kits[0];
   const page = await browser.newPage();
