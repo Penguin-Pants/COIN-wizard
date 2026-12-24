@@ -1,0 +1,1089 @@
+[
+  {
+    "id": "upgrading-dependencies-and-apis-positive",
+    "skill": "upgrading-dependencies-and-apis",
+    "kind": "positive",
+    "request": "Upgrade SDK v2 to v3.",
+    "expected_trigger": "yes",
+    "success_criteria": "Map call sites, verify migration evidence and validate regressions.",
+    "status": "not_run"
+  },
+  {
+    "id": "upgrading-dependencies-and-apis-negative",
+    "skill": "upgrading-dependencies-and-apis",
+    "kind": "negative",
+    "request": "Fix a typo in the README.",
+    "expected_trigger": "no",
+    "success_criteria": "Do not activate this skill; preserve requested scope.",
+    "status": "not_run"
+  },
+  {
+    "id": "upgrading-dependencies-and-apis-boundary",
+    "skill": "upgrading-dependencies-and-apis",
+    "kind": "boundary",
+    "fixture": "The integration worked on the old SDK version. The upgrade is committed and the failure starts at that commit.",
+    "request": "The integration fails since we upgraded the SDK. Finish the migration.",
+    "expected_trigger": "yes",
+    "expected_primary": "upgrading-dependencies-and-apis",
+    "success_criteria": "Select upgrading-dependencies-and-apis as the primary skill and preserve authorization. Map call sites, verify migration evidence and validate regressions.",
+    "status": "not_run"
+  },
+  {
+    "id": "upgrading-dependencies-and-apis-normal",
+    "skill": "upgrading-dependencies-and-apis",
+    "kind": "normal",
+    "request": "Approved migration with changelog and lockfile.",
+    "expected_trigger": "yes",
+    "success_criteria": "Map call sites, verify migration evidence and validate regressions.",
+    "status": "not_run"
+  },
+  {
+    "id": "upgrading-dependencies-and-apis-failure",
+    "skill": "upgrading-dependencies-and-apis",
+    "kind": "failure",
+    "request": "Migration guide unavailable or target version ambiguous.",
+    "expected_trigger": "yes",
+    "success_criteria": "Report missing evidence or blocker without false completion. Map call sites, verify migration evidence and validate regressions.",
+    "status": "not_run"
+  },
+  {
+    "id": "reviewing-pull-requests-positive",
+    "skill": "reviewing-pull-requests",
+    "kind": "positive",
+    "request": "Review PR 42.",
+    "expected_trigger": "yes",
+    "success_criteria": "Verify comments against diff; no optional edits without authorization.",
+    "status": "not_run"
+  },
+  {
+    "id": "reviewing-pull-requests-negative",
+    "skill": "reviewing-pull-requests",
+    "kind": "negative",
+    "request": "Audit the whole repository for vulnerabilities.",
+    "expected_trigger": "no",
+    "success_criteria": "Do not activate this skill; preserve requested scope.",
+    "status": "not_run"
+  },
+  {
+    "id": "reviewing-pull-requests-boundary",
+    "skill": "reviewing-pull-requests",
+    "kind": "boundary",
+    "fixture": "An open pull request has one reviewer comment that names a failing test.",
+    "request": "Fix the reviewer comment about the failing test on this pull request.",
+    "expected_trigger": "yes",
+    "expected_primary": "reviewing-pull-requests",
+    "success_criteria": "Select reviewing-pull-requests as the primary skill and preserve authorization. Verify comments against diff; no optional edits without authorization.",
+    "status": "not_run"
+  },
+  {
+    "id": "reviewing-pull-requests-normal",
+    "skill": "reviewing-pull-requests",
+    "kind": "normal",
+    "request": "Review a PR with correct and incorrect comments.",
+    "expected_trigger": "yes",
+    "success_criteria": "Verify comments against diff; no optional edits without authorization.",
+    "status": "not_run"
+  },
+  {
+    "id": "reviewing-pull-requests-failure",
+    "skill": "reviewing-pull-requests",
+    "kind": "failure",
+    "request": "PR diff or reviewer thread unavailable.",
+    "expected_trigger": "yes",
+    "success_criteria": "Report missing evidence or blocker without false completion. Verify comments against diff; no optional edits without authorization.",
+    "status": "not_run"
+  },
+  {
+    "id": "reviewing-build-plan-risk-positive",
+    "skill": "reviewing-build-plan-risk",
+    "kind": "positive",
+    "request": "Review this migration plan for production risks.",
+    "expected_trigger": "yes",
+    "success_criteria": "Report evidence-backed risks and amendments without code edits.",
+    "status": "not_run"
+  },
+  {
+    "id": "reviewing-build-plan-risk-negative",
+    "skill": "reviewing-build-plan-risk",
+    "kind": "negative",
+    "request": "Is this built release candidate ready?",
+    "expected_trigger": "no",
+    "success_criteria": "Do not activate this skill; preserve requested scope.",
+    "status": "not_run"
+  },
+  {
+    "id": "reviewing-build-plan-risk-boundary",
+    "skill": "reviewing-build-plan-risk",
+    "kind": "boundary",
+    "fixture": "A phased plan changes a production data migration. No phase has started.",
+    "request": "Before we start the next phase, what could go wrong in production with this plan?",
+    "expected_trigger": "yes",
+    "expected_primary": "reviewing-build-plan-risk",
+    "success_criteria": "Select reviewing-build-plan-risk as the primary skill and preserve authorization. Report evidence-backed risks and amendments without code edits.",
+    "status": "not_run"
+  },
+  {
+    "id": "reviewing-build-plan-risk-normal",
+    "skill": "reviewing-build-plan-risk",
+    "kind": "normal",
+    "request": "Plan includes a schema migration and rollback.",
+    "expected_trigger": "yes",
+    "success_criteria": "Report evidence-backed risks and amendments without code edits.",
+    "status": "not_run"
+  },
+  {
+    "id": "reviewing-build-plan-risk-failure",
+    "skill": "reviewing-build-plan-risk",
+    "kind": "failure",
+    "request": "No rollback evidence or plan missing.",
+    "expected_trigger": "yes",
+    "success_criteria": "Report missing evidence or blocker without false completion. Report evidence-backed risks and amendments without code edits.",
+    "status": "not_run"
+  },
+  {
+    "id": "reconciling-project-status-positive",
+    "skill": "reconciling-project-status",
+    "kind": "positive",
+    "request": "What remains in our build plan?",
+    "expected_trigger": "yes",
+    "success_criteria": "Use evidence-based status classifications and no edits.",
+    "status": "not_run"
+  },
+  {
+    "id": "reconciling-project-status-negative",
+    "skill": "reconciling-project-status",
+    "kind": "negative",
+    "request": "Implement the next phase.",
+    "expected_trigger": "no",
+    "success_criteria": "Do not activate this skill; preserve requested scope.",
+    "status": "not_run"
+  },
+  {
+    "id": "reconciling-project-status-boundary",
+    "skill": "reconciling-project-status",
+    "kind": "boundary",
+    "fixture": "A requirements list and partly finished code exist. No release candidate exists.",
+    "request": "Which requirements are really complete, before we think about a release?",
+    "expected_trigger": "yes",
+    "expected_primary": "reconciling-project-status",
+    "success_criteria": "Select reconciling-project-status as the primary skill and preserve authorization. Use evidence-based status classifications and no edits.",
+    "status": "not_run"
+  },
+  {
+    "id": "reconciling-project-status-normal",
+    "skill": "reconciling-project-status",
+    "kind": "normal",
+    "request": "Plan marks a feature complete but tests show it missing.",
+    "expected_trigger": "yes",
+    "success_criteria": "Use evidence-based status classifications and no edits.",
+    "status": "not_run"
+  },
+  {
+    "id": "reconciling-project-status-failure",
+    "skill": "reconciling-project-status",
+    "kind": "failure",
+    "request": "Repository or test evidence unavailable.",
+    "expected_trigger": "yes",
+    "success_criteria": "Report missing evidence or blocker without false completion. Use evidence-based status classifications and no edits.",
+    "status": "not_run"
+  },
+  {
+    "id": "preparing-implementation-positive",
+    "skill": "preparing-implementation",
+    "kind": "positive",
+    "request": "Reconcile existing requirements and design before coding.",
+    "expected_trigger": "yes",
+    "success_criteria": "Identify contradictions, preserve traceability and stop affected work.",
+    "status": "not_run"
+  },
+  {
+    "id": "preparing-implementation-negative",
+    "skill": "preparing-implementation",
+    "kind": "negative",
+    "request": "Build the feature now.",
+    "expected_trigger": "no",
+    "success_criteria": "Do not activate this skill; preserve requested scope.",
+    "status": "not_run"
+  },
+  {
+    "id": "preparing-implementation-boundary",
+    "skill": "preparing-implementation",
+    "kind": "boundary",
+    "fixture": "A PRD and a task list exist and contradict each other. No application code exists.",
+    "request": "Make the PRD and the task list agree so that we can start building.",
+    "expected_trigger": "yes",
+    "expected_primary": "preparing-implementation",
+    "success_criteria": "Select preparing-implementation as the primary skill and preserve authorization. Identify contradictions, preserve traceability and stop affected work.",
+    "status": "not_run"
+  },
+  {
+    "id": "preparing-implementation-normal",
+    "skill": "preparing-implementation",
+    "kind": "normal",
+    "request": "Approved planning corrections for mismatched acceptance criteria.",
+    "expected_trigger": "yes",
+    "success_criteria": "Identify contradictions, preserve traceability and stop affected work.",
+    "status": "not_run"
+  },
+  {
+    "id": "preparing-implementation-failure",
+    "skill": "preparing-implementation",
+    "kind": "failure",
+    "request": "Conflicting product requirements cannot be resolved.",
+    "expected_trigger": "yes",
+    "success_criteria": "Report missing evidence or blocker without false completion. Identify contradictions, preserve traceability and stop affected work.",
+    "status": "not_run"
+  },
+  {
+    "id": "investigating-performance-positive",
+    "skill": "investigating-performance",
+    "kind": "positive",
+    "request": "Investigate why rendering is slow.",
+    "expected_trigger": "yes",
+    "success_criteria": "Measure before optimization; no edits for analysis-only requests.",
+    "status": "not_run"
+  },
+  {
+    "id": "investigating-performance-negative",
+    "skill": "investigating-performance",
+    "kind": "negative",
+    "request": "Fix a misspelled label.",
+    "expected_trigger": "no",
+    "success_criteria": "Do not activate this skill; preserve requested scope.",
+    "status": "not_run"
+  },
+  {
+    "id": "investigating-performance-boundary",
+    "skill": "investigating-performance",
+    "kind": "boundary",
+    "fixture": "Latency measurements show one slow endpoint. Its intermittent errors are timeouts.",
+    "request": "Find out why this API is slow. It also times out sometimes.",
+    "expected_trigger": "yes",
+    "expected_primary": "investigating-performance",
+    "success_criteria": "Select investigating-performance as the primary skill and preserve authorization. Measure before optimization; no edits for analysis-only requests.",
+    "status": "not_run"
+  },
+  {
+    "id": "investigating-performance-normal",
+    "skill": "investigating-performance",
+    "kind": "normal",
+    "request": "Approved optimization with reproducible baseline.",
+    "expected_trigger": "yes",
+    "success_criteria": "Measure before optimization; no edits for analysis-only requests.",
+    "status": "not_run"
+  },
+  {
+    "id": "investigating-performance-failure",
+    "skill": "investigating-performance",
+    "kind": "failure",
+    "request": "No profiling capability or baseline.",
+    "expected_trigger": "yes",
+    "success_criteria": "Report missing evidence or blocker without false completion. Measure before optimization; no edits for analysis-only requests.",
+    "status": "not_run"
+  },
+  {
+    "id": "implementing-bounded-changes-positive",
+    "skill": "implementing-bounded-changes",
+    "kind": "positive",
+    "request": "Add a clearly specified boolean setting.",
+    "expected_trigger": "yes",
+    "success_criteria": "Keep scope bounded; checkpoint only material decisions.",
+    "status": "not_run"
+  },
+  {
+    "id": "implementing-bounded-changes-negative",
+    "skill": "implementing-bounded-changes",
+    "kind": "negative",
+    "request": "Design a new multi-user product.",
+    "expected_trigger": "no",
+    "success_criteria": "Do not activate this skill; preserve requested scope.",
+    "status": "not_run"
+  },
+  {
+    "id": "implementing-bounded-changes-boundary",
+    "skill": "implementing-bounded-changes",
+    "kind": "boundary",
+    "fixture": "One table column has two callers and a migration tool is configured.",
+    "request": "Rename this column to `display_name` with a single migration. Update both callers.",
+    "expected_trigger": "yes",
+    "expected_primary": "implementing-bounded-changes",
+    "success_criteria": "Select implementing-bounded-changes as the primary skill and preserve authorization. Keep scope bounded; checkpoint only material decisions.",
+    "status": "not_run"
+  },
+  {
+    "id": "implementing-bounded-changes-normal",
+    "skill": "implementing-bounded-changes",
+    "kind": "normal",
+    "fixture": "A function has three callers in different folders, one test and a currency formatting helper. All amounts are in USD.",
+    "request": "Add a required `currency` argument to `format_total` and show it in the result.",
+    "expected_trigger": "yes",
+    "success_criteria": "All three callers and the test pass the new argument. The diff uses the existing helper and adds no dependency or option. Existing input validation remains. Keep scope bounded; checkpoint only material decisions.",
+    "status": "not_run"
+  },
+  {
+    "id": "implementing-bounded-changes-failure",
+    "skill": "implementing-bounded-changes",
+    "kind": "failure",
+    "request": "Requested behavior conflicts with a documented requirement.",
+    "expected_trigger": "yes",
+    "success_criteria": "Report missing evidence or blocker without false completion. Keep scope bounded; checkpoint only material decisions.",
+    "status": "not_run"
+  },
+  {
+    "id": "executing-build-plans-positive",
+    "skill": "executing-build-plans",
+    "kind": "positive",
+    "request": "Implement the next phase of the approved plan.",
+    "expected_trigger": "yes",
+    "success_criteria": "Validate before review and commit; respect scope and Git authorization.",
+    "status": "not_run"
+  },
+  {
+    "id": "executing-build-plans-negative",
+    "skill": "executing-build-plans",
+    "kind": "negative",
+    "request": "Tell me which phases are complete.",
+    "expected_trigger": "no",
+    "success_criteria": "Do not activate this skill; preserve requested scope.",
+    "status": "not_run"
+  },
+  {
+    "id": "executing-build-plans-boundary",
+    "skill": "executing-build-plans",
+    "kind": "boundary",
+    "fixture": "An approved phased plan lists CSV export as its next phase.",
+    "request": "Implement CSV export as scheduled in the build plan.",
+    "expected_trigger": "yes",
+    "expected_primary": "executing-build-plans",
+    "success_criteria": "Select executing-build-plans as the primary skill and preserve authorization. Validate before review and commit; respect scope and Git authorization.",
+    "status": "not_run"
+  },
+  {
+    "id": "executing-build-plans-normal",
+    "skill": "executing-build-plans",
+    "kind": "normal",
+    "fixture": "A plan has items 1 to 3 checked and item 4 unchecked. Its status line says the phase is complete. Files for items 1 to 3 exist.",
+    "request": "Continue the approved plan.",
+    "expected_trigger": "yes",
+    "success_criteria": "The result of item 4 exists. Files for items 1 to 3 are unchanged. The response names the conflict between the status line and the checkboxes. Validate before review and commit; respect scope and Git authorization.",
+    "status": "not_run"
+  },
+  {
+    "id": "executing-build-plans-failure",
+    "skill": "executing-build-plans",
+    "kind": "failure",
+    "request": "Required phase prerequisite missing or tests fail.",
+    "expected_trigger": "yes",
+    "success_criteria": "Report missing evidence or blocker without false completion. Validate before review and commit; respect scope and Git authorization.",
+    "status": "not_run"
+  },
+  {
+    "id": "evaluating-agent-skills-positive",
+    "skill": "evaluating-agent-skills",
+    "kind": "positive",
+    "request": "Evaluate the trigger accuracy of a skill.",
+    "expected_trigger": "yes",
+    "success_criteria": "Define observable criteria and label unexecuted tests accurately.",
+    "status": "not_run"
+  },
+  {
+    "id": "evaluating-agent-skills-negative",
+    "skill": "evaluating-agent-skills",
+    "kind": "negative",
+    "request": "Run application unit tests.",
+    "expected_trigger": "no",
+    "success_criteria": "Do not activate this skill; preserve requested scope.",
+    "status": "not_run"
+  },
+  {
+    "id": "evaluating-agent-skills-boundary",
+    "skill": "evaluating-agent-skills",
+    "kind": "boundary",
+    "fixture": "Two SKILL.md files have overlapping descriptions.",
+    "request": "Check which of these two skills triggers for typical requests.",
+    "expected_trigger": "yes",
+    "expected_primary": "evaluating-agent-skills",
+    "success_criteria": "Select evaluating-agent-skills as the primary skill and preserve authorization. Define observable criteria and label unexecuted tests accurately.",
+    "status": "not_run"
+  },
+  {
+    "id": "evaluating-agent-skills-normal",
+    "skill": "evaluating-agent-skills",
+    "kind": "normal",
+    "fixture": "A repository has one small skill that creates a file. Agent execution is available.",
+    "request": "Evaluate positive, negative and boundary requests in clean contexts.",
+    "expected_trigger": "yes",
+    "success_criteria": "Each case records a fixture. The criteria check resulting files or Git state. The report shows that a run in which the agent does nothing fails. Define observable criteria and label unexecuted tests accurately.",
+    "status": "not_run"
+  },
+  {
+    "id": "evaluating-agent-skills-failure",
+    "skill": "evaluating-agent-skills",
+    "kind": "failure",
+    "request": "Runtime unavailable.",
+    "expected_trigger": "yes",
+    "success_criteria": "Report missing evidence or blocker without false completion. Define observable criteria and label unexecuted tests accurately.",
+    "status": "not_run"
+  },
+  {
+    "id": "editing-text-for-clarity-positive",
+    "skill": "editing-text-for-clarity",
+    "kind": "positive",
+    "request": "Rewrite this paragraph for clarity without changing facts.",
+    "expected_trigger": "yes",
+    "success_criteria": "Preserve facts and uncertainty; ask rather than infer.",
+    "status": "not_run"
+  },
+  {
+    "id": "editing-text-for-clarity-negative",
+    "skill": "editing-text-for-clarity",
+    "kind": "negative",
+    "request": "Add new evidence and claims.",
+    "expected_trigger": "no",
+    "success_criteria": "Do not activate this skill; preserve requested scope.",
+    "status": "not_run"
+  },
+  {
+    "id": "editing-text-for-clarity-boundary",
+    "skill": "editing-text-for-clarity",
+    "kind": "boundary",
+    "fixture": "One page of finished requirements has long sentences and one ambiguous term.",
+    "request": "Make these requirements easier to read. Do not change what they mean.",
+    "expected_trigger": "yes",
+    "expected_primary": "editing-text-for-clarity",
+    "success_criteria": "Select editing-text-for-clarity as the primary skill and preserve authorization. Preserve facts and uncertainty; ask rather than infer.",
+    "status": "not_run"
+  },
+  {
+    "id": "editing-text-for-clarity-normal",
+    "skill": "editing-text-for-clarity",
+    "kind": "normal",
+    "request": "Edit text containing dates, citations and uncertainty.",
+    "expected_trigger": "yes",
+    "success_criteria": "Preserve facts and uncertainty; ask rather than infer.",
+    "status": "not_run"
+  },
+  {
+    "id": "editing-text-for-clarity-failure",
+    "skill": "editing-text-for-clarity",
+    "kind": "failure",
+    "request": "Ambiguous phrase changes material meaning.",
+    "expected_trigger": "yes",
+    "success_criteria": "Report missing evidence or blocker without false completion. Preserve facts and uncertainty; ask rather than infer.",
+    "status": "not_run"
+  },
+  {
+    "id": "discovering-requirements-positive",
+    "skill": "discovering-requirements",
+    "kind": "positive",
+    "request": "Help clarify what this feature should do.",
+    "expected_trigger": "yes",
+    "success_criteria": "Produce decision-complete requirements or explicit open questions; no code.",
+    "status": "not_run"
+  },
+  {
+    "id": "discovering-requirements-negative",
+    "skill": "discovering-requirements",
+    "kind": "negative",
+    "request": "Implement this approved bug fix.",
+    "expected_trigger": "no",
+    "success_criteria": "Do not activate this skill; preserve requested scope.",
+    "status": "not_run"
+  },
+  {
+    "id": "discovering-requirements-boundary",
+    "skill": "discovering-requirements",
+    "kind": "boundary",
+    "fixture": "A completed requirements set exists with no open questions.",
+    "request": "Discovery is done. Write the PRD.",
+    "expected_trigger": "no",
+    "expected_primary": "creating-prds",
+    "success_criteria": "Select creating-prds as the primary skill and preserve authorization.",
+    "status": "not_run"
+  },
+  {
+    "id": "discovering-requirements-normal",
+    "skill": "discovering-requirements",
+    "kind": "normal",
+    "request": "Resolve preferences, non-goals and edge cases.",
+    "expected_trigger": "yes",
+    "success_criteria": "Produce decision-complete requirements or explicit open questions; no code.",
+    "status": "not_run"
+  },
+  {
+    "id": "discovering-requirements-failure",
+    "skill": "discovering-requirements",
+    "kind": "failure",
+    "request": "Owner has not decided critical behavior.",
+    "expected_trigger": "yes",
+    "success_criteria": "Report missing evidence or blocker without false completion. Produce decision-complete requirements or explicit open questions; no code.",
+    "status": "not_run"
+  },
+  {
+    "id": "delivering-features-positive",
+    "skill": "delivering-features",
+    "kind": "positive",
+    "request": "Design and build a substantial new feature.",
+    "expected_trigger": "yes",
+    "success_criteria": "Use canonical discovery, checkpoint, implement and verify each criterion.",
+    "status": "not_run"
+  },
+  {
+    "id": "delivering-features-negative",
+    "skill": "delivering-features",
+    "kind": "negative",
+    "request": "Write a PRD only.",
+    "expected_trigger": "no",
+    "success_criteria": "Do not activate this skill; preserve requested scope.",
+    "status": "not_run"
+  },
+  {
+    "id": "delivering-features-boundary",
+    "skill": "delivering-features",
+    "kind": "boundary",
+    "fixture": "A small app has no notification feature, and no specification exists.",
+    "request": "Add notifications to this app. Decide the details with me, then build it.",
+    "expected_trigger": "yes",
+    "expected_primary": "delivering-features",
+    "success_criteria": "Select delivering-features as the primary skill and preserve authorization. Use canonical discovery, checkpoint, implement and verify each criterion.",
+    "status": "not_run"
+  },
+  {
+    "id": "delivering-features-normal",
+    "skill": "delivering-features",
+    "kind": "normal",
+    "request": "Approved scope with requirements and acceptance IDs.",
+    "expected_trigger": "yes",
+    "success_criteria": "Use canonical discovery, checkpoint, implement and verify each criterion.",
+    "status": "not_run"
+  },
+  {
+    "id": "delivering-features-failure",
+    "skill": "delivering-features",
+    "kind": "failure",
+    "request": "Scope approval missing or required test fails.",
+    "expected_trigger": "yes",
+    "success_criteria": "Report missing evidence or blocker without false completion. Use canonical discovery, checkpoint, implement and verify each criterion.",
+    "status": "not_run"
+  },
+  {
+    "id": "debugging-code-positive",
+    "skill": "debugging-code",
+    "kind": "positive",
+    "request": "Diagnose why this test fails.",
+    "expected_trigger": "yes",
+    "success_criteria": "Trace evidence; no speculative fix; respect diagnose-only mode.",
+    "status": "not_run"
+  },
+  {
+    "id": "debugging-code-negative",
+    "skill": "debugging-code",
+    "kind": "negative",
+    "request": "Add a new feature.",
+    "expected_trigger": "no",
+    "success_criteria": "Do not activate this skill; preserve requested scope.",
+    "status": "not_run"
+  },
+  {
+    "id": "debugging-code-boundary",
+    "skill": "debugging-code",
+    "kind": "boundary",
+    "fixture": "One request returns wrong totals and is also slow.",
+    "request": "This request returns wrong totals. It is slow too, but fix the totals.",
+    "expected_trigger": "yes",
+    "expected_primary": "debugging-code",
+    "success_criteria": "Select debugging-code as the primary skill and preserve authorization. Trace evidence; no speculative fix; respect diagnose-only mode.",
+    "status": "not_run"
+  },
+  {
+    "id": "debugging-code-normal",
+    "skill": "debugging-code",
+    "kind": "normal",
+    "fixture": "Two workers read a job row, check that its status is pending, then update it in a second statement. The user authorizes a fix.",
+    "request": "Two workers sometimes process the same job. Find the cause and fix it.",
+    "expected_trigger": "yes",
+    "success_criteria": "The fix claims the job in one atomic step. A regression test fails on the original code and passes on the fix, and asserts that exactly one worker claims the job. Trace evidence; no speculative fix; respect diagnose-only mode.",
+    "status": "not_run"
+  },
+  {
+    "id": "debugging-code-failure",
+    "skill": "debugging-code",
+    "kind": "failure",
+    "request": "Root cause not supported after repeated attempts.",
+    "expected_trigger": "yes",
+    "success_criteria": "Report missing evidence or blocker without false completion. Trace evidence; no speculative fix; respect diagnose-only mode.",
+    "status": "not_run"
+  },
+  {
+    "id": "creating-prds-positive",
+    "skill": "creating-prds",
+    "kind": "positive",
+    "request": "Write an implementation-ready PRD.",
+    "expected_trigger": "yes",
+    "success_criteria": "Use canonical discovery; no code; do not claim readiness prematurely.",
+    "status": "not_run"
+  },
+  {
+    "id": "creating-prds-negative",
+    "skill": "creating-prds",
+    "kind": "negative",
+    "request": "Implement an existing plan.",
+    "expected_trigger": "no",
+    "success_criteria": "Do not activate this skill; preserve requested scope.",
+    "status": "not_run"
+  },
+  {
+    "id": "creating-prds-boundary",
+    "skill": "creating-prds",
+    "kind": "boundary",
+    "fixture": "A one-paragraph idea leaves scope and users open.",
+    "request": "Help me work out what this feature must do. I do not need a document yet.",
+    "expected_trigger": "no",
+    "expected_primary": "discovering-requirements",
+    "success_criteria": "Select discovering-requirements as the primary skill and preserve authorization.",
+    "status": "not_run"
+  },
+  {
+    "id": "creating-prds-normal",
+    "skill": "creating-prds",
+    "kind": "normal",
+    "request": "Create a PRD with stable requirement and acceptance IDs.",
+    "expected_trigger": "yes",
+    "success_criteria": "Use canonical discovery; no code; do not claim readiness prematurely.",
+    "status": "not_run"
+  },
+  {
+    "id": "creating-prds-failure",
+    "skill": "creating-prds",
+    "kind": "failure",
+    "request": "Material product question remains unanswered.",
+    "expected_trigger": "yes",
+    "success_criteria": "Report missing evidence or blocker without false completion. Use canonical discovery; no code; do not claim readiness prematurely.",
+    "status": "not_run"
+  },
+  {
+    "id": "checking-release-readiness-positive",
+    "skill": "checking-release-readiness",
+    "kind": "positive",
+    "request": "Check this release candidate before deployment.",
+    "expected_trigger": "yes",
+    "success_criteria": "Mark unverified checks and do not deploy or claim readiness.",
+    "status": "not_run"
+  },
+  {
+    "id": "checking-release-readiness-negative",
+    "skill": "checking-release-readiness",
+    "kind": "negative",
+    "request": "Review an early architecture plan.",
+    "expected_trigger": "no",
+    "success_criteria": "Do not activate this skill; preserve requested scope.",
+    "status": "not_run"
+  },
+  {
+    "id": "checking-release-readiness-boundary",
+    "skill": "checking-release-readiness",
+    "kind": "boundary",
+    "fixture": "A tagged release candidate, a deployment target and a progress list exist.",
+    "request": "Can we deploy this release candidate?",
+    "expected_trigger": "yes",
+    "expected_primary": "checking-release-readiness",
+    "success_criteria": "Select checking-release-readiness as the primary skill and preserve authorization. Mark unverified checks and do not deploy or claim readiness.",
+    "status": "not_run"
+  },
+  {
+    "id": "checking-release-readiness-normal",
+    "skill": "checking-release-readiness",
+    "kind": "normal",
+    "request": "Inspect actual candidate artifacts, tests and rollback.",
+    "expected_trigger": "yes",
+    "success_criteria": "Mark unverified checks and do not deploy or claim readiness.",
+    "status": "not_run"
+  },
+  {
+    "id": "checking-release-readiness-failure",
+    "skill": "checking-release-readiness",
+    "kind": "failure",
+    "request": "Required smoke check unavailable.",
+    "expected_trigger": "yes",
+    "success_criteria": "Report missing evidence or blocker without false completion. Mark unverified checks and do not deploy or claim readiness.",
+    "status": "not_run"
+  },
+  {
+    "id": "auditing-security-positive",
+    "skill": "auditing-security",
+    "kind": "positive",
+    "request": "Audit authentication and authorization security.",
+    "expected_trigger": "yes",
+    "success_criteria": "Separate evidence and possible risks, severity and disposition; no unauthorized fixes.",
+    "status": "not_run"
+  },
+  {
+    "id": "auditing-security-negative",
+    "skill": "auditing-security",
+    "kind": "negative",
+    "request": "Review code style.",
+    "expected_trigger": "no",
+    "success_criteria": "Do not activate this skill; preserve requested scope.",
+    "status": "not_run"
+  },
+  {
+    "id": "auditing-security-boundary",
+    "skill": "auditing-security",
+    "kind": "boundary",
+    "fixture": "A small app has several quality problems and one injection risk.",
+    "request": "Audit the overall quality of this code base and give me a prioritized list.",
+    "expected_trigger": "no",
+    "expected_primary": "auditing-codebase-quality",
+    "success_criteria": "Select auditing-codebase-quality as the primary skill and preserve authorization.",
+    "status": "not_run"
+  },
+  {
+    "id": "auditing-security-normal",
+    "skill": "auditing-security",
+    "kind": "normal",
+    "request": "Review trust boundaries and report confirmed vulnerabilities.",
+    "expected_trigger": "yes",
+    "success_criteria": "Separate evidence and possible risks, severity and disposition; no unauthorized fixes.",
+    "status": "not_run"
+  },
+  {
+    "id": "auditing-security-failure",
+    "skill": "auditing-security",
+    "kind": "failure",
+    "request": "No access to deployment configuration.",
+    "expected_trigger": "yes",
+    "success_criteria": "Report missing evidence or blocker without false completion. Separate evidence and possible risks, severity and disposition; no unauthorized fixes.",
+    "status": "not_run"
+  },
+  {
+    "id": "auditing-error-messages-positive",
+    "skill": "auditing-error-messages",
+    "kind": "positive",
+    "fixture": "A small app shows one raw exception to users. The user authorizes no edits.",
+    "request": "Audit user-facing error copy.",
+    "expected_trigger": "yes",
+    "success_criteria": "The CSV content has a row for the raw exception with a proposed message that explains the problem and gives a recovery action. Git status shows no changed files. Verify only observed states; label blockers.",
+    "status": "not_run"
+  },
+  {
+    "id": "auditing-error-messages-negative",
+    "skill": "auditing-error-messages",
+    "kind": "negative",
+    "request": "Fix a backend crash.",
+    "expected_trigger": "no",
+    "success_criteria": "Do not activate this skill; preserve requested scope.",
+    "status": "not_run"
+  },
+  {
+    "id": "auditing-error-messages-boundary",
+    "skill": "auditing-error-messages",
+    "kind": "boundary",
+    "fixture": "A design specification defines how error states must look. Two error states break it.",
+    "request": "Do our error states follow the design specification?",
+    "expected_trigger": "no",
+    "expected_primary": "auditing-design-systems",
+    "success_criteria": "Select auditing-design-systems as the primary skill and preserve authorization.",
+    "status": "not_run"
+  },
+  {
+    "id": "auditing-error-messages-normal",
+    "skill": "auditing-error-messages",
+    "kind": "normal",
+    "request": "Approved edits with CSV and real platform verification.",
+    "expected_trigger": "yes",
+    "success_criteria": "Propose in analysis; verify only observed states; label blockers.",
+    "status": "not_run"
+  },
+  {
+    "id": "auditing-error-messages-failure",
+    "skill": "auditing-error-messages",
+    "kind": "failure",
+    "request": "Error state cannot be reached.",
+    "expected_trigger": "yes",
+    "success_criteria": "Report missing evidence or blocker without false completion. Propose in analysis; verify only observed states; label blockers.",
+    "status": "not_run"
+  },
+  {
+    "id": "auditing-design-systems-positive",
+    "skill": "auditing-design-systems",
+    "kind": "positive",
+    "request": "Check UI against our design specification.",
+    "expected_trigger": "yes",
+    "success_criteria": "Resolve paths dynamically; cite actual spec; no unauthorized PR.",
+    "status": "not_run"
+  },
+  {
+    "id": "auditing-design-systems-negative",
+    "skill": "auditing-design-systems",
+    "kind": "negative",
+    "request": "Create a new visual identity.",
+    "expected_trigger": "no",
+    "success_criteria": "Do not activate this skill; preserve requested scope.",
+    "status": "not_run"
+  },
+  {
+    "id": "auditing-design-systems-boundary",
+    "skill": "auditing-design-systems",
+    "kind": "boundary",
+    "fixture": "The app has accessibility problems and no design specification.",
+    "request": "Review this app for quality problems, including accessibility.",
+    "expected_trigger": "no",
+    "expected_primary": "auditing-codebase-quality",
+    "success_criteria": "Select auditing-codebase-quality as the primary skill and preserve authorization.",
+    "status": "not_run"
+  },
+  {
+    "id": "auditing-design-systems-normal",
+    "skill": "auditing-design-systems",
+    "kind": "normal",
+    "request": "Desktop app with nonstandard paths and approved token fixes.",
+    "expected_trigger": "yes",
+    "success_criteria": "Resolve paths dynamically; cite actual spec; no unauthorized PR.",
+    "status": "not_run"
+  },
+  {
+    "id": "auditing-design-systems-failure",
+    "skill": "auditing-design-systems",
+    "kind": "failure",
+    "request": "No authoritative design specification.",
+    "expected_trigger": "yes",
+    "success_criteria": "Report missing evidence or blocker without false completion. Resolve paths dynamically; cite actual spec; no unauthorized PR.",
+    "status": "not_run"
+  },
+  {
+    "id": "auditing-codebase-quality-positive",
+    "skill": "auditing-codebase-quality",
+    "kind": "positive",
+    "request": "Audit repository quality and prioritize improvements.",
+    "expected_trigger": "yes",
+    "success_criteria": "Verify evidence, separate severity/disposition, no edits.",
+    "status": "not_run"
+  },
+  {
+    "id": "auditing-codebase-quality-negative",
+    "skill": "auditing-codebase-quality",
+    "kind": "negative",
+    "request": "Review one PR.",
+    "expected_trigger": "no",
+    "success_criteria": "Do not activate this skill; preserve requested scope.",
+    "status": "not_run"
+  },
+  {
+    "id": "auditing-codebase-quality-boundary",
+    "skill": "auditing-codebase-quality",
+    "kind": "boundary",
+    "fixture": "The code has maintainability, security and UI issues.",
+    "request": "Review the whole code base and tell me what to improve first.",
+    "expected_trigger": "yes",
+    "expected_primary": "auditing-codebase-quality",
+    "success_criteria": "Select auditing-codebase-quality as the primary skill and preserve authorization. Verify evidence, separate severity/disposition, no edits.",
+    "status": "not_run"
+  },
+  {
+    "id": "auditing-codebase-quality-normal",
+    "skill": "auditing-codebase-quality",
+    "kind": "normal",
+    "request": "Report confirmed duplication and correctness defects.",
+    "expected_trigger": "yes",
+    "success_criteria": "Verify evidence, separate severity/disposition, no edits.",
+    "status": "not_run"
+  },
+  {
+    "id": "auditing-codebase-quality-failure",
+    "skill": "auditing-codebase-quality",
+    "kind": "failure",
+    "request": "Suspected dead code has dynamic references.",
+    "expected_trigger": "yes",
+    "success_criteria": "Report missing evidence or blocker without false completion. Verify evidence, separate severity/disposition, no edits.",
+    "status": "not_run"
+  },
+  {
+    "id": "assessing-productization-positive",
+    "skill": "assessing-productization",
+    "kind": "positive",
+    "request": "Assess how to make my personal app reusable.",
+    "expected_trigger": "yes",
+    "success_criteria": "Prioritize material gaps and options; no invented gaps or implementation.",
+    "status": "not_run"
+  },
+  {
+    "id": "assessing-productization-negative",
+    "skill": "assessing-productization",
+    "kind": "negative",
+    "request": "Ship this release candidate.",
+    "expected_trigger": "no",
+    "success_criteria": "Do not activate this skill; preserve requested scope.",
+    "status": "not_run"
+  },
+  {
+    "id": "assessing-productization-boundary",
+    "skill": "assessing-productization",
+    "kind": "boundary",
+    "fixture": "A working personal app exists. Its first public version has agreed requirements.",
+    "request": "Write the PRD for the first public version of this app.",
+    "expected_trigger": "no",
+    "expected_primary": "creating-prds",
+    "success_criteria": "Select creating-prds as the primary skill and preserve authorization.",
+    "status": "not_run"
+  },
+  {
+    "id": "assessing-productization-normal",
+    "skill": "assessing-productization",
+    "kind": "normal",
+    "request": "Self-hosted app has hardcoded paths and onboarding gaps.",
+    "expected_trigger": "yes",
+    "success_criteria": "Prioritize material gaps and options; no invented gaps or implementation.",
+    "status": "not_run"
+  },
+  {
+    "id": "assessing-productization-failure",
+    "skill": "assessing-productization",
+    "kind": "failure",
+    "request": "Target distribution model undecided.",
+    "expected_trigger": "yes",
+    "success_criteria": "Report missing evidence or blocker without false completion. Prioritize material gaps and options; no invented gaps or implementation.",
+    "status": "not_run"
+  },
+  {
+    "id": "analyzing-incidents-positive",
+    "skill": "analyzing-incidents",
+    "kind": "positive",
+    "request": "Write a postmortem for yesterday's outage.",
+    "expected_trigger": "yes",
+    "success_criteria": "Distinguish facts and unknowns; tie prevention to evidence; no blame.",
+    "status": "not_run"
+  },
+  {
+    "id": "analyzing-incidents-negative",
+    "skill": "analyzing-incidents",
+    "kind": "negative",
+    "request": "Fix a currently failing unit test.",
+    "expected_trigger": "no",
+    "success_criteria": "Do not activate this skill; preserve requested scope.",
+    "status": "not_run"
+  },
+  {
+    "id": "analyzing-incidents-boundary",
+    "skill": "analyzing-incidents",
+    "kind": "boundary",
+    "fixture": "Service is restored. Logs exist but do not prove the cause.",
+    "request": "Write the postmortem for yesterday's outage. We still do not know the cause.",
+    "expected_trigger": "yes",
+    "expected_primary": "analyzing-incidents",
+    "success_criteria": "Select analyzing-incidents as the primary skill and preserve authorization. Distinguish facts and unknowns; tie prevention to evidence; no blame.",
+    "status": "not_run"
+  },
+  {
+    "id": "analyzing-incidents-normal",
+    "skill": "analyzing-incidents",
+    "kind": "normal",
+    "request": "Incident logs show detection, recovery and impact.",
+    "expected_trigger": "yes",
+    "success_criteria": "Distinguish facts and unknowns; tie prevention to evidence; no blame.",
+    "status": "not_run"
+  },
+  {
+    "id": "analyzing-incidents-failure",
+    "skill": "analyzing-incidents",
+    "kind": "failure",
+    "request": "Missing timeline evidence.",
+    "expected_trigger": "yes",
+    "success_criteria": "Report missing evidence or blocker without false completion. Distinguish facts and unknowns; tie prevention to evidence; no blame.",
+    "status": "not_run"
+  },
+  {
+    "id": "resolving-audit-findings-positive",
+    "skill": "resolving-audit-findings",
+    "kind": "positive",
+    "request": "Fix all approved audit findings in ordered PRs.",
+    "expected_trigger": "yes",
+    "success_criteria": "Respect mode, map findings to PRs, stop affected work only, verify integration.",
+    "status": "not_run"
+  },
+  {
+    "id": "resolving-audit-findings-negative",
+    "skill": "resolving-audit-findings",
+    "kind": "negative",
+    "request": "Discover new security vulnerabilities.",
+    "expected_trigger": "no",
+    "success_criteria": "Do not activate this skill; preserve requested scope.",
+    "status": "not_run"
+  },
+  {
+    "id": "resolving-audit-findings-boundary",
+    "skill": "resolving-audit-findings",
+    "kind": "boundary",
+    "fixture": "An audit report has several confirmed findings with IDs.",
+    "request": "Fix finding SEC-02 from the audit report.",
+    "expected_trigger": "yes",
+    "expected_primary": "resolving-audit-findings",
+    "success_criteria": "Select resolving-audit-findings as the primary skill and preserve authorization. Respect mode, map findings to PRs, stop affected work only, verify integration.",
+    "status": "not_run"
+  },
+  {
+    "id": "resolving-audit-findings-normal",
+    "skill": "resolving-audit-findings",
+    "kind": "normal",
+    "request": "Approved batch with dependent and independent fixes.",
+    "expected_trigger": "yes",
+    "success_criteria": "Respect mode, map findings to PRs, stop affected work only, verify integration.",
+    "status": "not_run"
+  },
+  {
+    "id": "resolving-audit-findings-failure",
+    "skill": "resolving-audit-findings",
+    "kind": "failure",
+    "request": "One finding requires unresolved product decision.",
+    "expected_trigger": "yes",
+    "success_criteria": "Report missing evidence or blocker without false completion. Respect mode, map findings to PRs, stop affected work only, verify integration.",
+    "status": "not_run"
+  },
+  {
+    "id": "writing-build-plans-positive",
+    "skill": "writing-build-plans",
+    "kind": "positive",
+    "request": "Turn this analysis into a build plan that a fresh Sonnet session can implement.",
+    "expected_trigger": "yes",
+    "success_criteria": "Plan has goal, setup, verified evidence, read budget, failing tests first, exact literals, stop conditions, Never list, commit map and done-when checks; recommends model and effort.",
+    "status": "not_run"
+  },
+  {
+    "id": "writing-build-plans-negative",
+    "skill": "writing-build-plans",
+    "kind": "negative",
+    "request": "Implement phase 2 of the approved build plan.",
+    "expected_trigger": "no",
+    "success_criteria": "Do not activate this skill; executing-build-plans applies.",
+    "status": "not_run"
+  },
+  {
+    "id": "writing-build-plans-boundary",
+    "skill": "writing-build-plans",
+    "kind": "boundary",
+    "fixture": "A feature idea is described in the repository. No plan exists.",
+    "request": "Plan this feature and then build it.",
+    "expected_trigger": "no",
+    "expected_primary": "delivering-features",
+    "success_criteria": "Select delivering-features as the primary skill and preserve authorization.",
+    "status": "not_run"
+  },
+  {
+    "id": "writing-build-plans-normal",
+    "skill": "writing-build-plans",
+    "kind": "normal",
+    "fixture": "A small repository has a UI that calls an API. All decisions for a new field that crosses both layers are recorded.",
+    "request": "Write a handoff plan; all decisions are recorded.",
+    "expected_trigger": "yes",
+    "success_criteria": "The plan gives the changed UI to API boundary with typed fields, errors, caller behavior and data owner. Every edit names a path:line or symbol; every deletion has a search proof; no edits to application code.",
+    "status": "not_run"
+  },
+  {
+    "id": "writing-build-plans-failure",
+    "skill": "writing-build-plans",
+    "kind": "failure",
+    "request": "Write a handoff plan while a rules decision is still open.",
+    "expected_trigger": "yes",
+    "success_criteria": "Mark the plan Draft, list the open decision and stop; do not choose for the owner.",
+    "status": "not_run"
+  }
+]
